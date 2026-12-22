@@ -3,7 +3,7 @@
 Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal: learn how to cook for real.
 
 ## Key files
-- `index.html` (kitchen SVG set), `style.css` (Ground palette)
+- `index.html`, `style.css` (Ground palette), `art.js` (all pixel art, drawn in code with black outlines; style ref: chunky pixel burger)
 - `sim.js`: heat/time food model and scoring; `game.js`: stations and actions; `data.js`: spices, recipes
 
 ## How to run
@@ -15,5 +15,6 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 
 ## Status
 - Last updated: 2026-12-22
-- Where we are: Step 1 done: stove, fridge, bowl, spices, recipe tab and score work for scrambled eggs.
-- Next steps: The player tries it; then board/pantry/sink + tomato garlic pasta, stir-fry + rice, oven + muffins. The player may share a pixel kitchen picture for art style.
+- Where we are: Round 2 done: detailed art, shelf pop-ups (fridge/pantry/spices), board dicing, bin, settings (hard mode, station names), undo, 10-point score with dish picture. Only eggs recipe.
+- Decisions this round: station panels never add specific ingredients (butter is the exception in the pan); 10/10 only if the recipe is followed exactly, extras free.
+- Next steps: The player tries it; then tomato garlic pasta (sink), stir-fry + rice, oven + muffins.

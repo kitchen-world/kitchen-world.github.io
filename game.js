@@ -1,94 +1,147 @@
-let k = newKitchen(), station = 'stove', amount = 'pinch';
+let k = newKitchen(), station = 'stove', shelf = null, picked = null, amount = 'pinch', history = [];
+let settings = JSON.parse(localStorage.getItem('cooking-settings') || '{"hard":false,"labels":true}');
 const $ = id => document.getElementById(id);
 const btn = (a, label, on) => `<button data-a="${a}"${on?' class="on"':''}>${label}</button>`;
 const box = (title, body) => `<div class="box"><h2>${title}</h2>${body}</div>`;
-const say = t => $('msg').textContent = t;
+const art = id => `<canvas id="${id}" class="art" width="96" height="56"></canvas>`;
+const say = t => { $('msg').textContent = t; if($('popmsg')) $('popmsg').textContent = t; };
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const list = o => Object.entries(o).map(([n,v])=>`${n} ×${v}`).join(', ');
 const seasoning = sp => Object.entries(sp).map(([s,v])=>`${s} ${+v.toFixed(2)} tsp`).join(', ') || 'none';
-const bowlText = () => { const b = k.bowl;
-  if(!b.eggs && !b.milk && !Object.keys(b.spice).length) return 'Empty.';
-  return `${b.eggs} egg${b.eggs===1?'':'s'}${b.milk?', milk':''}, ${b.whisked?'whisked':'not whisked'}.${b.shell?' There is shell in it!':''}<br>Seasoning: ${seasoning(b.spice)}`; };
+const bowlText = () => { const b = k.bowl, x = list(b.extras);
+  if(!b.eggs && !b.milk && !x && !Object.keys(b.spice).length) return 'Empty.';
+  return `${b.eggs} egg${b.eggs===1?'':'s'}${b.milk?', milk':''}${x?', '+x:''}, ${b.whisked?'whisked':'not whisked'}.${b.shell?' There is shell in it!':''}<br>Seasoning: ${seasoning(b.spice)}`; };
+
+// name, station id, left/top/width/height in scene pixels
+const SPOTS = [['PANTRY','pantry',3,10,40,88],['SPICES','spices',47,14,37,35],['BOARD','board',49,60,24,37],['BOWL','bowl',76,52,26,45],
+  ['SINK','sink',103,56,28,41],['STOVE','stove',159,55,37,21],['OVEN','oven',159,76,37,21],['BIN','bin',196,73,17,23],['FRIDGE','fridge',214,24,23,72]];
+$('set').insertAdjacentHTML('beforeend', SPOTS.map(([n,id,x,y,w,h]) =>
+  `<button class="spot" data-a="go:${id}" aria-label="${n}" style="left:${x/2.4}%;top:${y/1.12}%;width:${w/2.4}%;height:${h/1.12}%"><span>${n}</span></button>`).join(''));
 
 const PANELS = {
-  fridge: () => box('FRIDGE', btn('egg','crack an egg into bowl') + btn('milk','splash of milk into bowl') + btn('butter','1 tbsp butter into pan')),
-  bowl: () => box('MIXING BOWL', `<p>${bowlText()}</p>` + btn('egg','crack an egg') + btn('whisk','whisk') + btn('shell','fish out shell') + btn('dump','empty bowl'))
-    + box('NEXT', btn('pour','pour into pan') + btn('go:spices','season')),
-  spices: () => box('HOW MUCH', Object.keys(AMOUNTS).map(a=>btn('amt:'+a, a, a===amount)).join(''))
-    + box('INTO THE BOWL', SPICES.map(s=>btn('sp:bowl:'+s, s)).join(''))
-    + box('INTO THE PAN', SPICES.map(s=>btn('sp:pan:'+s, s)).join('')),
-  stove: () => box('PAN', '<div id="live"></div>' + btn('butter','add butter') + btn('pour','pour in bowl') + btn('stir','stir') + btn('plate','plate it') + btn('toss','scrape into bin'))
+  bowl: () => box('MIXING BOWL', art('pic') + `<p>${bowlText()}</p>` + btn('whisk','whisk') + btn('shell','fish out shell') + btn('pour','pour into pan') + btn('dump','empty into bin')),
+  stove: () => box('PAN', art('pic') + '<div id="live"></div>' + btn('use:butter:pan','add butter') + btn('pour','pour bowl into pan') + btn('stir','stir') + btn('plate','plate it') + btn('toss','scrape into bin'))
     + box('HEAT', Object.keys(HEATS).map(h=>btn('heat:'+h, h, h===k.heat)).join('')
       + '<h2>TIMER</h2>' + btn('t:30','+30s') + btn('t:60','+1m') + btn('start', k.running?'pause':'start') + btn('skip','skip ▸▸') + btn('t:0','clear')),
-  board: () => box('CUTTING BOARD', '<p class="dim">Chopping arrives with the pasta recipe.</p>'),
-  pantry: () => box('PANTRY', '<p class="dim">Stocked in the next update: pasta, rice, flour and more.</p>'),
+  board: () => box('CUTTING BOARD', art('pic') + (k.board.length
+      ? k.board.map((it,i)=>`<p>${it.chopped?'Diced ':'Whole '}${it.id} ${it.chopped ? btn(`move:${i}:bowl`,'to bowl')+btn(`move:${i}:pan`,'to pan') : btn('dice:'+i,'dice')}</p>`).join('') + btn('clear','sweep into bin')
+      : '<p class="dim">Nothing on the board.</p>')),
+  bin: () => box('BIN', '<p>Throw things away.</p>' + btn('dump','empty the bowl') + btn('toss','scrape the pan') + btn('clear','clear the board')),
   sink: () => box('SINK', '<p class="dim">Running water arrives with the pasta recipe.</p>'),
   oven: () => box('OVEN', '<p class="dim">The oven lights up when muffins arrive.</p>')
 };
+const WHERE = {bowl:'into the bowl', pan:'into the pan', board:'onto the cutting board'};
+const item = id => `<button class="item${picked===id?' on':''}" data-a="pick:${id}"><img src="${sprite(id)}" alt="">${id}</button>`;
+function shelfActions(){
+  if(!picked) return '<p>Pick something off the shelf.</p>';
+  if(shelf==='spices') return `<p><b>${picked}</b>, how much?</p>` + Object.keys(AMOUNTS).map(a=>btn('amt:'+a, a, a===amount)).join('')
+    + '<br>' + btn(`sp:bowl:${picked}`,'into the bowl') + btn(`sp:pan:${picked}`,'into the pan');
+  return `<p><b>${picked}</b></p>` + (USES[picked] ? USES[picked].map(w=>btn(`use:${picked}:${w}`, WHERE[w])).join('') : '<p class="dim">For a later recipe.</p>');
+}
+const settingsBox = () => box('SETTINGS',
+  `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
+  + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
+  + btn('reset','new kitchen') + btn('close','close'));
 
 function live(){
   const el = $('live');
   if(el){
-    const parts = [k.eggs ? `<b>${k.eggs.n} egg${k.eggs.n===1?'':'s'}:</b> ${eggLook(k.eggs)}` : (k.butter?'':'The pan is empty.'), butterLook(k), sound(k), smoking(k)?'<b style="color:var(--warn)">SMOKE!</b>':''];
+    const parts = [k.eggs ? `<b>${k.eggs.n} egg${k.eggs.n===1?'':'s'}:</b> ${eggLook(k.eggs)}` : (k.butter?'':'No eggs in the pan.'),
+      list(k.eggs ? k.eggs.extras : k.loose), butterLook(k), sound(k), smoking(k)?'<b style="color:var(--warn)">SMOKE!</b>':''];
     const html = parts.filter(Boolean).map(p=>`<p>${p}</p>`).join('');
     if(el.innerHTML!==html) el.innerHTML = html;
   }
+  if(station==='stove') panPicture($('pic'), k);
   $('clock').textContent = 'TIMER ' + mmss(k.timer) + ' · HEAT ' + k.heat.toUpperCase();
-  const e = k.eggs;
-  $('panfood').style.display = e||k.butter ? '' : 'none';
-  $('panfood').setAttribute('fill', smoking(k) ? '#222' : e && e.brown>8 ? '#8A5534' : '#F5C542');
-  $('flame').style.display = k.heat==='off' ? 'none' : '';
-  $('yolk').style.display = k.bowl.eggs ? '' : 'none';
-  $('steam').style.display = (e && k.panT>90) || smoking(k) ? '' : 'none';
-  $('steam').setAttribute('stroke', smoking(k) ? '#333' : '#fff');
+  scenePicture($('scene'), k);
 }
 function render(){
   $('panel').innerHTML = PANELS[station]();
-  document.querySelectorAll('.k').forEach(g=>g.classList.toggle('on', g.dataset.a==='go:'+station));
+  if(station==='bowl') bowlPicture($('pic'), k.bowl);
+  if(station==='board') boardPicture($('pic'), k.board);
+  $('pop').hidden = !shelf;
+  if(shelf){
+    const note = $('popmsg') ? $('popmsg').textContent : '';
+    $('pop').innerHTML = shelf==='settings' ? settingsBox() : box(shelf.toUpperCase(),
+      `<div class="shelf">${SHELVES[shelf].map(item).join('')}</div>${shelfActions()}<p id="popmsg" role="status">${note}</p>` + btn('close','close') + (settings.hard?'':btn('undo','↶ undo')));
+  } else $('pop').innerHTML = '';
+  document.querySelectorAll('.spot').forEach(g=>{ g.classList.toggle('on', g.dataset.a==='go:'+station); g.firstChild.hidden = !settings.labels; });
+  $('undo').hidden = settings.hard;
   live();
 }
 function showRecipe(){
   $('recipe').innerHTML = btn('recipe','close ✕') + RECIPES.map(r=>`<h2>${r.name.toUpperCase()}</h2><ul>${r.need.map(n=>`<li>${n}</li>`).join('')}</ul><ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`).join('');
   $('recipe').hidden = !$('recipe').hidden;
 }
+const addTo = (o, id) => o[id] = (o[id]||0) + 1;
+function crack(b){
+  b.eggs++; b.whisked = false;
+  if(Math.random()<0.12){ b.shell++; say('Crack! A bit of shell fell in.'); } else say('Crack!');
+}
 
 const DO = {
-  go: s => station = s,
-  egg: () => { if(k.bowl.eggs>=12) return say('The bowl is full.'); k.bowl.eggs++; k.bowl.whisked=false;
-    if(Math.random()<0.12){ k.bowl.shell++; say('Crack! A bit of shell fell in.'); } else say(`Crack! ${k.bowl.eggs} in the bowl.`); },
-  milk: () => { k.bowl.milk = true; say('A splash of milk goes in the bowl.'); },
+  go: s => { if(SHELVES[s]){ shelf = s; picked = null; say(''); } else station = s; },
+  pick: id => { picked = id; say(''); },
+  use: (id, where) => {
+    if(id==='egg'){
+      if(where==='bowl'){ if(k.bowl.eggs>=12) return say('The bowl is full.'); crack(k.bowl); }
+      else { const keep = k.bowl; k.bowl = newBowl(); crack(k.bowl); addEggsToPan(k); k.bowl = keep; }
+    }
+    else if(id==='butter'||id==='oil'){ if(k.butter) return say('The pan is already greased.'); k.butter = {melt:0, brown:0, oil:id==='oil'}; say(`${id} goes in the pan.`); }
+    else if(id==='milk'){ k.bowl.milk = true; say('A splash of milk goes in the bowl.'); }
+    else if(where==='board'){ if(k.board.length>=6) return say('The board is full.'); k.board.push({id, chopped:false}); say(`A ${id} goes on the board.`); }
+    else { addTo(where==='bowl' ? k.bowl.extras : k.eggs ? k.eggs.extras : k.loose, id); say(`Added ${id}.`); }
+  },
+  dice: i => { k.board[i].chopped = true; say('Chop chop chop. Diced.'); },
+  move: (i, where) => { const [it] = k.board.splice(+i,1); addTo(where==='bowl' ? k.bowl.extras : k.eggs ? k.eggs.extras : k.loose, it.id); say(`${it.id} into the ${where}.`); },
+  clear: () => { k.board = []; say('Board cleared.'); },
   whisk: () => { if(!k.bowl.eggs) return say('Nothing to whisk.'); k.bowl.whisked = true; say('Whisk whisk whisk. Smooth and yellow.'); },
   shell: () => { say(k.bowl.shell?'Got the shell out.':'No shell in there.'); k.bowl.shell = 0; },
-  dump: () => { k.bowl = newBowl(); say('Bowl emptied.'); },
-  butter: () => { if(k.butter) return say('There is already butter in the pan.'); k.butter = {melt:0, brown:0}; say('Butter goes in the pan.'); },
+  dump: () => { k.bowl = newBowl(); say('Bowl emptied into the bin.'); },
   pour: () => { if(!k.bowl.eggs) return say('There are no eggs in the bowl.'); addEggsToPan(k); station='stove'; say('Eggs are in the pan.'); },
   amt: a => amount = a,
   sp: (where, s) => {
     const t = where==='bowl' ? k.bowl : k.eggs;
-    if(!t) return say('Put some food in the pan first.');
+    if(!t) return say('Put some eggs in the pan first.');
     t.spice[s] = (t.spice[s]||0) + AMOUNTS[amount]; say(`Added ${amount} of ${s} to the ${where}.`); },
   stir: () => { if(!k.eggs) return say('Nothing to stir.'); stir(k); say('You fold the eggs around the pan.'); },
   heat: h => { k.heat = h; say(h==='off'?'Burner off. The pan is still hot.':`Burner on ${h}.`); },
   t: n => { if(+n){ k.timer += +n; } else { k.timer = 0; k.running = false; } },
   start: () => { if(!k.timer) return say('Add some time first.'); k.running = !k.running; },
   skip: () => { if(!k.timer) return say('Add some time first.'); k.running = true; while(k.running) step(k); say('DING! Time skipped.'); },
-  toss: () => { k.eggs = null; k.butter = null; say('Pan scraped clean.'); },
+  toss: () => { k.eggs = null; k.butter = null; k.loose = {}; say('Pan scraped into the bin.'); },
   plate: () => {
     if(!k.eggs) return say('There is nothing to plate.');
     const r = scoreEggs(k.eggs, k.butter);
-    $('card').innerHTML = box('SCRAMBLED EGGS', `<div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><p>${r.pts}/100</p><ul>${r.notes.map(n=>`<li>${n}</li>`).join('')}</ul>` + btn('close','back to kitchen'));
+    $('card').innerHTML = box('SCRAMBLED EGGS', `<img class="dish" src="${dishPicture(k.eggs)}" alt="Your plate of eggs"><div class="stars">${r.score}/10</div><ul>${r.notes.map(n=>`<li>${n}</li>`).join('')}</ul>` + btn('close','back to kitchen') + (settings.hard?'':btn('undo','↶ undo')));
     $('card').hidden = false; k.eggs = null; k.butter = null; k.heat = 'off'; say(''); },
-  close: () => $('card').hidden = true,
-  reset: () => { k = newKitchen(); station = 'stove'; say('Fresh kitchen.'); },
+  close: () => { $('card').hidden = true; shelf = null; },
+  undo: () => { if(settings.hard) return; if(!history.length) return say('Nothing to undo.'); k = JSON.parse(history.pop()); $('card').hidden = true; say('Undone.'); },
+  settings: () => shelf = 'settings',
+  reset: () => { k = newKitchen(); history = []; station = 'stove'; shelf = null; say('Fresh kitchen.'); },
   recipe: showRecipe
 };
+function act(name, args){
+  const before = JSON.stringify(k);
+  DO[name](...args);
+  if(!['undo','reset'].includes(name) && JSON.stringify(k)!==before){ history.push(before); if(history.length>30) history.shift(); }
+  render();
+}
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-a]'); if(!t) return;
   const [name, ...args] = t.dataset.a.split(':');
-  DO[name](...args); render();
+  act(name, args);
+});
+document.addEventListener('change', ev => {
+  const s = ev.target.dataset.s; if(!s) return;
+  settings[s] = ev.target.checked;
+  if(s==='hard') history = [];
+  localStorage.setItem('cooking-settings', JSON.stringify(settings)); render();
 });
 document.addEventListener('keydown', ev => {
   if(ev.key!=='Escape') return;
-  if(!$('card').hidden) $('card').hidden = true; else if(!$('recipe').hidden) $('recipe').hidden = true; else { station='stove'; render(); }
+  if(!$('card').hidden) $('card').hidden = true; else if(shelf) shelf = null; else if(!$('recipe').hidden) $('recipe').hidden = true; else station = 'stove';
+  render();
 });
 setInterval(() => { const wasRunning = k.running; if(step(k)==='ding') say('DING! Timer done.'); if(wasRunning && !k.running) render(); else live(); }, 1000);
 render();
