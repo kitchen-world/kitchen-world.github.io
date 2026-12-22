@@ -19,7 +19,7 @@ aside{position:fixed;top:0;right:0;bottom:0;width:min(340px,90vw);overflow:auto;
 canvas{display:block;width:100%;image-rendering:pixelated}
 .spot{position:absolute;margin:0;padding:0;background:none;border:0;box-shadow:none;display:flex;align-items:flex-end;justify-content:center}
 .spot span{font-size:11px;font-weight:bold;line-height:1.4;background:var(--panel);border:2px solid var(--ink);padding:0 4px;transform:translateY(100%);white-space:nowrap}
-.spot:hover,.spot.on{background:#fff5}.spot:hover span,.spot.on span{background:var(--hi)}
+.spot.on{background:none}.spot:hover{background:#fff5}.spot:hover span,.spot.on span{background:var(--hi)}
 .spot:active{transform:none}
 .over{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;overflow:auto}
 .over .box{flex:none;width:min(560px,94vw);max-height:94vh;overflow:auto}

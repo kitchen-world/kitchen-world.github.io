@@ -2,15 +2,15 @@
 const ROOM = 20, HEATS = {off:ROOM, low:120, med:170, high:230};
 
 function newKitchen(){
-  return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, board:[], timer:0, running:false};
+  return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false};
 }
 function newBowl(){ return {eggs:0, shell:0, milk:false, whisked:false, spice:{}, extras:{}}; }
 
 function addEggsToPan(k){
   const b = k.bowl;
-  if(!k.eggs) k.eggs = {n:0, bottom:0, top:0, brown:0, sinceStir:0, shell:0, milk:false, whisked:b.whisked, spice:{}, extras:k.loose, stirs:0, hot:false,
+  if(!k.eggs) k.eggs = {n:0, bottom:0, top:0, brown:0, sinceStir:0, shell:0, milk:false, whisked:b.whisked, spice:k.looseSpice, extras:k.loose, stirs:0, hot:false,
     greased:!!(k.butter && k.butter.melt>=1)};
-  k.loose = {};
+  k.loose = {}; k.looseSpice = {};
   const e = k.eggs, total = e.n + b.eggs;
   e.bottom = e.bottom*e.n/total; e.top = e.top*e.n/total;
   e.n = total; e.shell += b.shell; e.milk = e.milk||b.milk; e.whisked = e.whisked&&b.whisked;

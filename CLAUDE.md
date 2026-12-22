@@ -15,6 +15,6 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 
 ## Status
 - Last updated: 2026-12-22
-- Where we are: Round 2 done: detailed art, shelf pop-ups (fridge/pantry/spices), board dicing, bin, settings (hard mode, station names), undo, 10-point score with dish picture. Only eggs recipe.
+- Where we are: Round 3 (art cleanup, seasoning specks, New Kitchen in header, undoable) done. Round 2: detailed art, shelf pop-ups (fridge/pantry/spices), board dicing, bin, settings (hard mode, station names), undo, 10-point score with dish picture. Only eggs recipe.
 - Decisions this round: station panels never add specific ingredients (butter is the exception in the pan); 10/10 only if the recipe is followed exactly, extras free.
 - Next steps: The player tries it; then tomato garlic pasta (sink), stir-fry + rice, oven + muffins.

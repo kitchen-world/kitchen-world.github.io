@@ -14,7 +14,7 @@ const bowlText = () => { const b = k.bowl, x = list(b.extras);
 
 // name, station id, left/top/width/height in scene pixels
 const SPOTS = [['PANTRY','pantry',3,10,40,88],['SPICES','spices',47,14,37,35],['BOARD','board',49,60,24,37],['BOWL','bowl',76,52,26,45],
-  ['SINK','sink',103,56,28,41],['STOVE','stove',159,55,37,21],['OVEN','oven',159,76,37,21],['BIN','bin',196,73,17,23],['FRIDGE','fridge',214,24,23,72]];
+  ['SINK','sink',103,56,28,41],['STOVE','stove',158,55,36,21],['OVEN','oven',158,76,36,21],['BIN','bin',198,73,15,23],['FRIDGE','fridge',214,24,23,72]];
 $('set').insertAdjacentHTML('beforeend', SPOTS.map(([n,id,x,y,w,h]) =>
   `<button class="spot" data-a="go:${id}" aria-label="${n}" style="left:${x/2.4}%;top:${y/1.12}%;width:${w/2.4}%;height:${h/1.12}%"><span>${n}</span></button>`).join(''));
 
@@ -41,7 +41,7 @@ function shelfActions(){
 const settingsBox = () => box('SETTINGS',
   `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
   + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
-  + btn('reset','new kitchen') + btn('close','close'));
+  + btn('close','close'));
 
 function live(){
   const el = $('live');
@@ -101,15 +101,14 @@ const DO = {
   pour: () => { if(!k.bowl.eggs) return say('There are no eggs in the bowl.'); addEggsToPan(k); station='stove'; say('Eggs are in the pan.'); },
   amt: a => amount = a,
   sp: (where, s) => {
-    const t = where==='bowl' ? k.bowl : k.eggs;
-    if(!t) return say('Put some eggs in the pan first.');
-    t.spice[s] = (t.spice[s]||0) + AMOUNTS[amount]; say(`Added ${amount} of ${s} to the ${where}.`); },
+    const spice = where==='bowl' ? k.bowl.spice : k.eggs ? k.eggs.spice : k.looseSpice;
+    spice[s] = (spice[s]||0) + AMOUNTS[amount]; say(`Added ${amount} of ${s} to the ${where}.`); },
   stir: () => { if(!k.eggs) return say('Nothing to stir.'); stir(k); say('You fold the eggs around the pan.'); },
   heat: h => { k.heat = h; say(h==='off'?'Burner off. The pan is still hot.':`Burner on ${h}.`); },
   t: n => { if(+n){ k.timer += +n; } else { k.timer = 0; k.running = false; } },
   start: () => { if(!k.timer) return say('Add some time first.'); k.running = !k.running; },
   skip: () => { if(!k.timer) return say('Add some time first.'); k.running = true; while(k.running) step(k); say('DING! Time skipped.'); },
-  toss: () => { k.eggs = null; k.butter = null; k.loose = {}; say('Pan scraped into the bin.'); },
+  toss: () => { k.eggs = null; k.butter = null; k.loose = {}; k.looseSpice = {}; say('Pan scraped into the bin.'); },
   plate: () => {
     if(!k.eggs) return say('There is nothing to plate.');
     const r = scoreEggs(k.eggs, k.butter);
@@ -118,13 +117,13 @@ const DO = {
   close: () => { $('card').hidden = true; shelf = null; },
   undo: () => { if(settings.hard) return; if(!history.length) return say('Nothing to undo.'); k = JSON.parse(history.pop()); $('card').hidden = true; say('Undone.'); },
   settings: () => shelf = 'settings',
-  reset: () => { k = newKitchen(); history = []; station = 'stove'; shelf = null; say('Fresh kitchen.'); },
+  reset: () => { k = newKitchen(); station = 'stove'; shelf = null; say('Fresh kitchen.'); $('card').hidden = true; },
   recipe: showRecipe
 };
 function act(name, args){
   const before = JSON.stringify(k);
   DO[name](...args);
-  if(!['undo','reset'].includes(name) && JSON.stringify(k)!==before){ history.push(before); if(history.length>30) history.shift(); }
+  if(name!=='undo' && JSON.stringify(k)!==before){ history.push(before); if(history.length>30) history.shift(); }
   render();
 }
 document.addEventListener('click', ev => {
