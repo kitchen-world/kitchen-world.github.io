@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cooking Game</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>MY KITCHEN</h1><span id="clock"></span><button data-a="recipe">RECIPE ▸</button><button data-a="reset">NEW KITCHEN</button></header>
+<main>
+<svg id="set" viewBox="0 0 640 280" stroke="#000" stroke-width="2">
+<rect width="640" height="210" fill="#E9D8B4"/>
+<path d="M0 110H640M0 122H640M0 134H640M30 110V134M90 110V134M150 110V134M210 110V134M270 110V134M330 110V134M390 110V134M450 110V134M510 110V134M570 110V134" fill="none" stroke="#CDB98F"/>
+<rect y="210" width="640" height="70" fill="#B5764A"/><path d="M0 232H640M0 256H640M90 210V232M250 232V256M420 210V232M540 256V280" fill="none" stroke="#8A5534"/>
+<rect x="250" y="20" width="110" height="78" fill="#A9D6F5"/><path d="M305 20V98M250 59H360" fill="none"/><rect x="246" y="96" width="118" height="6" fill="#C98F5A"/><rect x="265" y="82" width="14" height="14" fill="#B5543A"/><path d="M268 82V70M272 82V66M276 82V72" stroke="#669C35" stroke-width="4" fill="none"/>
+<g class="k" data-a="go:pantry"><rect x="16" y="20" width="96" height="190" fill="#C98F5A"/><path d="M64 20V210" fill="none"/><rect x="52" y="105" width="6" height="18" fill="#000"/><rect x="70" y="105" width="6" height="18" fill="#000"/><text x="42" y="44">PANTRY</text></g>
+<g class="k" data-a="go:spices"><rect x="132" y="42" width="96" height="42" fill="#C98F5A"/><rect x="140" y="56" width="12" height="22" fill="#E32400"/><rect x="160" y="56" width="12" height="22" fill="#F5C542"/><rect x="180" y="56" width="12" height="22" fill="#669C35"/><rect x="200" y="56" width="12" height="22" fill="#FFFDF7"/><text x="158" y="34">SPICES</text></g>
+<g class="k" data-a="go:board"><rect x="126" y="140" width="80" height="70" fill="#7FA99B"/><rect x="134" y="130" width="62" height="10" fill="#E0B57A"/><rect x="148" y="120" width="12" height="10" fill="#E32400"/><text x="146" y="180">BOARD</text></g>
+<g class="k" data-a="go:bowl"><rect x="206" y="140" width="80" height="70" fill="#7FA99B"/><path d="M220 118H272L262 140H230Z" fill="#FFFDF7"/><rect id="yolk" x="230" y="120" width="32" height="6" fill="#F5C542" stroke="none"/><text x="230" y="180">BOWL</text></g>
+<g class="k" data-a="go:sink"><rect x="286" y="140" width="80" height="70" fill="#7FA99B"/><rect x="300" y="134" width="52" height="8" fill="#BFC7CC"/><path d="M326 134V114H338" fill="none" stroke-width="4"/><text x="312" y="180">SINK</text></g>
+<g class="k" data-a="go:stove"><rect x="366" y="140" width="130" height="30" fill="#BFC7CC"/><rect x="384" y="128" width="50" height="14" fill="#444"/><path d="M434 133H460" fill="none" stroke-width="5"/><rect id="panfood" x="392" y="124" width="34" height="6" fill="#F5C542"/><rect id="flame" x="394" y="143" width="30" height="5" fill="#E32400" stroke="none"/><text x="408" y="162">STOVE</text><g id="steam" fill="none" stroke-width="4"><path d="M398 116V106M410 112V96M422 118V104"/></g></g>
+<g class="k" data-a="go:oven"><rect x="366" y="170" width="130" height="40" fill="#D9DEE2"/><rect x="396" y="177" width="70" height="26" fill="#F0997B"/><text x="418" y="194">OVEN</text></g>
+<g class="k" data-a="go:fridge"><rect x="520" y="48" width="92" height="162" fill="#FFFDF7"/><path d="M520 108H612" fill="none"/><rect x="530" y="70" width="6" height="26" fill="#000"/><rect x="530" y="120" width="6" height="34" fill="#000"/><text x="548" y="140">FRIDGE</text></g>
+</svg>
+<p id="msg" role="status"></p>
+<section id="panel"></section>
+</main>
+<aside id="recipe" hidden></aside>
+<div id="card" hidden></div>
+<script src="data.js"></script><script src="sim.js"></script><script src="game.js"></script>
+</body>
+</html>
