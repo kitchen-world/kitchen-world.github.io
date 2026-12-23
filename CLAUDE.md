@@ -18,3 +18,7 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 - Where we are: Three recipes playable and scored (eggs, spaghetti, pancakes). Station letter shortcuts (editable in Settings, ignored while typing), R recipes, Esc kitchen (leaves recipes open), Cmd/Ctrl+comma, N, Z.
 - Food rules live in `sim.js` (scorePasta, scoreEggs); recipe text and source links in `data.js`. Loose ingredients with no food model just sit in the pan/pot.
 - Next steps: Try pancakes; later chicken stir-fry + rice, oven + muffins.
+
+## Publishing
+- Live at https://jamcoder20.github.io/cooking-game/ (public repo JamCoder20/cooking-game, GitHub Pages from main).
+- After each round: commit, `git push`, check the site. Keep real names and personal details out of files and commits (git config is set to the username).
