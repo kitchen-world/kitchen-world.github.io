@@ -9,10 +9,11 @@ const SHELVES = {
 const COOK = ['pan','pot'], MIX = ['bowl','pan','pot'];
 // Ingredients you measure out: cups for flour and milk, spoons for the rest.
 const MEASURES = {
+  butter:{'1 tbsp':1,'2 tbsp':2},
   flour:{'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1}, milk:{'splash':1/16,'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1},
   sugar:{'1 tsp':1,'1 tbsp':3}, 'baking powder':{'1 tsp':1,'1 tbsp':3}
 };
-const UNIT = {flour:'cup', milk:'cup', sugar:'tsp', 'baking powder':'tsp'};
+const UNIT = {butter:'tbsp', flour:'cup', milk:'cup', sugar:'tsp', 'baking powder':'tsp'};
 const USES = {egg:MIX, milk:MIX, cheese:MIX, basil:MIX, butter:MIX, oil:COOK, pasta:COOK, 'crushed tomatoes':COOK,
   bread:COOK, rice:COOK, flour:MIX, sugar:MIX, 'baking powder':MIX, tomato:['board'], onion:['board'], garlic:['board']};
 const RECIPES = [{

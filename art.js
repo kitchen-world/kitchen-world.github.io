@@ -161,9 +161,9 @@ function boardPicture(c,board){
 // A short stack with a pat of butter: three show, however many were made.
 function stackPicture(p,cakes,cx,base){
   const top=cakes.slice(-3);
-  top.forEach((c,i)=>{const y=base-i*4; p.obj(o=>{o.e(cx,y+2,13,6,cakeColor(Math.min(c.a,c.b)*.8));o.e(cx,y,13,6,cakeColor(c.flips?c.b:0));});});
-  const y=base-(top.length-1)*4;
-  p.obj(o=>{o.r(cx-4,y-3,8,4,'#ffe27a');o.r(cx-4,y+1,8,1,'#f2c53d');});p.r(cx-3,y-2,3,1,'#fff6c2');
+  top.forEach((c,i)=>{const y=base-i*3; p.obj(o=>{o.e(cx,y+1,11,4,cakeColor(Math.min(c.a,c.b)*.8));o.e(cx,y,11,4,cakeColor(c.flips?c.b:0));});});
+  const y=base-(top.length-1)*3;
+  p.obj(o=>o.r(cx-2,y-2,5,3,'#ffe27a'));p.r(cx-1,y-1,2,1,'#fff6c2');
 }
 // Just the food, for the recipe cards.
 function foodIcon(k){
@@ -281,7 +281,7 @@ function scenePicture(c,k){
   // finished pancakes wait on a plate beside the stove
   if(k.stack.length){ p.obj(o=>o.r(134,70,20,2,'#f4f7fc'));
     const n=Math.min(k.stack.length,12);
-    p.obj(o=>{for(let i=0;i<n;i++)o.r(137,68-i*2,14,2,i%2?'#f3d796':'#d9953f');}); }
+    p.obj(o=>{for(let i=0;i<n;i++)o.r(139,69-i,10,1,i%2?'#f3d796':'#d9953f');}); }
   if(k.potOut){p.obj(o=>{o.r(161,55,13,9,'#aab2ba');o.r(160,55,15,2,'#dfe5ea');});if(k.pot&&k.pot.pasta)p.r(164,53,7,2,'#f2c14e');}
   for(const [x,h] of [[167,k.potHeat],[185,k.heat]]){const w={off:0,low:2,med:3,high:4}[h];if(w)p.r(x-w,65,w*2+1,2,'#ff6a1a');}
   const steam=(x,col)=>{p.r(x,50,2,4,col);p.r(x+2,46,2,4,col);};

@@ -11,8 +11,12 @@ const art = id => `<canvas id="${id}" class="art" width="96" height="56"></canva
 const heats = (a, now) => '<h2>HEAT</h2>' + Object.keys(HEATS).map(h=>btn(a+':'+h, h, h===now)).join('');
 const say = t => { $('msg').textContent = t; if($('popmsg')) $('popmsg').textContent = t; };
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-const list = o => Object.entries(o).map(([n,v])=> UNIT[n] ? `${n} ${+v.toFixed(2)} ${UNIT[n]}` : `${n} ×${v}`).join(', ');
-const seasoning = sp => Object.entries(sp).map(([s,v])=>`${s} ${+v.toFixed(2)} tsp`).join(', ');
+// Amounts read as kitchen fractions: 3/4, 1 1/2. Sixteenths are the smallest measure.
+const frac = v => { let n = Math.round(v*16), d = 16; const w = Math.floor(n/d); n %= d;
+  while(n && n%2===0){ n/=2; d/=2; }
+  return n ? `${w ? w+' ' : ''}${n}/${d}` : `${w}`; };
+const list = o => Object.entries(o).map(([n,v])=> UNIT[n] ? `${n} ${frac(v)} ${UNIT[n]}` : `${n} ×${v}`).join(', ');
+const seasoning = sp => Object.entries(sp).map(([s,v])=>`${s} ${frac(v)} tsp`).join(', ');
 const addTo = (o, id, n=1) => o[id] = (o[id]||0) + n;
 const any = o => Object.keys(o).length > 0;
 const panFull = () => !!(k.eggs || k.butter || k.sauce || k.garlic || any(k.loose) || any(k.looseSpice) || k.cakes.length);
@@ -35,7 +39,7 @@ const timerBox = () => box('TIMER', '<canvas id="lcd" class="lcd" width="128" he
   + btn('t:30','+30s') + btn('t:60','+1m') + btn('start', k.running?'pause':'start') + btn('skip','skip ▸▸') + btn('t:0','clear'));
 
 const stowBtn = v => `<p>${btn('stow:'+v, 'put away the '+v)}</p>`;
-const panBox = () => box('PAN', art('pic') + '<div id="live"></div>' + btn('use:butter:pan','add butter') + (k.bowl.extras.flour ? btn('ladle','ladle batter') : btn('pour','pour bowl into pan'))
+const panBox = () => box('PAN', art('pic') + '<div id="live"></div>' + btn('use:butter:pan:1','add butter') + (k.bowl.extras.flour ? btn('ladle','ladle batter') : btn('pour','pour bowl into pan'))
   + (k.cakes.length ? btn('flip','flip') + btn('lift','stack them') : '')
   + (making('pasta') && k.drained ? btn('tossin','add spaghetti') : '')
   + (making('pasta') && k.cup && k.sauce && k.sauce.pasta && !k.sauce.pasta.splash ? btn('splash','splash of pasta water') : '')
@@ -81,7 +85,7 @@ const settingsBox = () => box('SETTINGS',
   + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
   + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
   + `<p><button class="danger" data-a="factory">${wiping ? 'click again to erase everything' : 'factory reset'}</button>${wiping ? btn('keep','cancel') : ''}</p><p class="dim">Erases scores, unlocks and settings in this browser.</p>`
-  + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes.</p><div class="keys">'
+  + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes, N resets.</p><div class="keys">'
   + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>'
   + btn('close','close'));
 
@@ -214,15 +218,15 @@ const DO = {
     k.drained = null; say('Spaghetti into the sauce. Toss!'); },
   splash: () => { k.sauce.pasta.splash = true; say('A splash of pasta water. The sauce clings.'); },
   set: () => { const n = Math.min(5999, Math.max(0, Math.round((+$('tm').value||0)*60 + (+$('ts').value||0)))); k.timer = n; k.running = false; say(`Timer set to ${mmss(n)}.`); },
-  use: (id, where) => {
+  use: (id, where, fixed) => {
     if(where==='board'){ if(k.board.length>=6) return say('The board is full.'); k.board.push({id, chopped:false}); return say(`A ${id} goes on the board. Now on it: ${id} ×${k.board.filter(x=>x.id===id).length}.`); }
     if(where!=='bowl' && !k[where+'Out']) return say(`Take the ${where} out of the cupboard first.`);
     if(id==='egg' && where==='bowl'){ if(k.bowl.eggs>=12) return say('The bowl is full.'); return crack(k.bowl); }
     if(id==='egg' && where==='pan' && !k.sauce && !k.garlic){ const keep = k.bowl; k.bowl = newBowl(); crack(k.bowl); addEggsToPan(k); k.bowl = keep; return say(`Egg into the pan. Now in there: egg ×${k.eggs.n}.`); }
-    const sizes = MEASURES[id], size = sizes && (measure[id] || Object.keys(sizes)[0]), q = sizes ? sizes[size] : 1;
+    const sizes = MEASURES[id], size = sizes && (fixed ? '1 tbsp' : measure[id] || Object.keys(sizes)[0]), q = sizes ? sizes[size] : 1;
     if(where==='bowl') k.bowl.portions = null;
     if(id==='milk' && where==='bowl') k.bowl.milk += q;
-    else if((id==='butter'||id==='oil') && where==='pan') addFat(k, id);
+    else if((id==='butter'||id==='oil') && where==='pan') for(let i=0;i<q;i++) addFat(k, id);
     else if(id==='pasta' && where==='pot' && k.pot) dropPasta(1);
     else if(id==='crushed tomatoes' && where==='pan' && !k.eggs){
       if(k.sauce) k.sauce.cans++; else k.sauce = {cook:0, scorch:0, sinceStir:0, stirs:0, cans:1, pasta:null};
@@ -252,7 +256,7 @@ const DO = {
     if(where!=='bowl' && !k[where+'Out']) return say(`Take the ${where} out of the cupboard first.`);
     const spice = where==='bowl' ? k.bowl.spice : where==='pot' ? k.potSpice : k.eggs ? k.eggs.spice : k.looseSpice;
     addTo(spice, s, AMOUNTS[amount]);
-    say(`Added ${amount} of ${s} to the ${where}. Now in there: ${+spice[s].toFixed(2)} tsp.`); },
+    say(`Added ${amount} of ${s} to the ${where}. Now in there: ${frac(spice[s])} tsp.`); },
   stir: () => { if(k.eggs){ stir(k); say('You fold the eggs around the pan.'); }
     else if(k.sauce){ k.sauce.sinceStir = 0; k.sauce.stirs++; say('You stir the sauce.'); }
     else say(panFull() ? 'You stir the pan.' : 'Nothing to stir.'); },
@@ -320,7 +324,7 @@ document.addEventListener('input', ev => {
   if(ev.target.id==='search'){ query = ev.target.value; search(); }
   const id = ev.target.dataset.key; if(!id) return;
   const key = ev.target.value.slice(-1).toLowerCase(), old = settings.keys[id];
-  if(key.trim() && key!=='r'){
+  if(key.trim() && key!=='r' && key!=='n'){
     const other = Object.keys(KEYS).find(x=>x!==id && settings.keys[x]===key);
     if(other) settings.keys[other] = old;   // swap, so no two share a key
     settings.keys[id] = key; localStorage.setItem('cooking-settings', JSON.stringify(settings));
@@ -328,18 +332,21 @@ document.addEventListener('input', ev => {
   document.querySelectorAll('[data-key]').forEach(el => el.value = settings.keys[el.dataset.key]);
 });
 // Esc: back to the kitchen. Letters open things (not while typing).
-// Cmd/Ctrl with comma: settings, N: reset, Z: undo.
+// N asks to reset. Cmd/Ctrl with comma: settings, Z: undo.
 document.addEventListener('keydown', ev => {
   const command = ev.metaKey || ev.ctrlKey, key = ev.key.toLowerCase(), t = ev.target;
   if(ev.key==='Escape'){ $('card').hidden = true; shelf = null; station = null; say(''); scrollTo(0,0); render(); }
   else if(command){
     if(key===','){ ev.preventDefault(); $('recipe').hidden = true; act('settings'); }
-    else if(key==='n'){ ev.preventDefault(); $('recipe').hidden = true; act('reset'); }
     else if(key==='z' && !ev.shiftKey && !(t.tagName==='INPUT' && t.type!=='checkbox' && t.value)){ ev.preventDefault(); act('undo'); }
   }
   else if(!ev.altKey && !ev.repeat && !(t.tagName==='INPUT' && t.type!=='checkbox')){
     const place = Object.keys(KEYS).find(x=>settings.keys[x]===key), open = shelf || station;
     if(key==='r'){ shelf = null; act('recipe'); }
+    else if(key==='n'){ ev.preventDefault(); $('recipe').hidden = true; shelf = null; render();
+      if(settings.cleanup) return act('reset');   // it explains why it can't
+      $('card').innerHTML = box('RESET KITCHEN?', '<p>Anything you are cooking will be thrown out.</p>' + btn('reset','reset') + btn('close','cancel'));
+      $('card').hidden = false; }
     else if(place===open && place){ // the same letter again closes it
       if(shelf) shelf = null; else station = null; say(''); render(); }
     else if(place){ ev.preventDefault(); $('card').hidden = true; shelf = null; act('go', [place]); }
