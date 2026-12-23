@@ -27,7 +27,12 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .item{width:25%;margin:0;border:0;border-radius:0;box-shadow:none;background:none;color:#fff;font-size:11px;padding:8px 2px 0;border-bottom:8px solid #c98a52}
 .item img{display:block;width:72px;height:72px;margin:auto;image-rendering:pixelated}
 .item.on,.item:hover{background:#a86f45}.item:active{transform:none}
-.lcd{background:#2b2b2b;color:var(--hi);border:3px solid var(--ink);font-size:30px;font-weight:bold;letter-spacing:6px;text-align:center;width:160px;margin-bottom:8px;box-shadow:inset 0 0 0 3px var(--dim)}
+.lcd{display:block;width:256px;max-width:100%;image-rendering:pixelated;margin-bottom:8px}
+input[type=number]{font:inherit;width:56px;padding:2px 4px;border:2px solid var(--ink);background:var(--panel)}
+.cards{display:flex;gap:8px}.cards button{flex:1;font-size:11px}
+.cards img{display:block;width:48px;height:48px;margin:auto;image-rendering:pixelated}
+.need{list-style:none;padding:0}.need li{display:flex;align-items:center;gap:6px}.need img{width:24px;height:24px;image-rendering:pixelated;flex:none}
+h3{margin:12px 0 0;font-size:15px}a{color:var(--ink)}
 .art{width:100%;max-width:384px;margin:0 auto 8px}
 .dish{display:block;width:320px;max-width:100%;margin:auto;image-rendering:pixelated}
 label{display:block;margin:8px 0}
