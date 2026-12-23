@@ -193,6 +193,7 @@ function dishPicture(k){
   if(cakes.length) stackPicture(p,cakes,36,26);
   else if(k.eggs) eggFood(p,k.eggs,36,22,15,9);
   else { pastaDish(p,k,36,23,15,9); }
+  if(k.noodles) strands(p,36,23,13,8,34);
   p.obj(o=>{o.r(3,8,1,8,'#b8bfc6');o.r(5,8,1,8,'#b8bfc6');o.r(7,8,1,8,'#b8bfc6');o.r(3,15,5,3,'#b8bfc6');o.r(5,18,1,18,'#b8bfc6');});
   return c.toDataURL();
 }
