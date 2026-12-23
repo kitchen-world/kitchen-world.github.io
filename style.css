@@ -60,3 +60,10 @@ button.start{font-weight:bold;border:3px solid #3f9b35;animation:shimmer 1.6s ea
 @keyframes shimmer{0%,100%{border-color:#2f7d28;box-shadow:0 0 2px 1px #7fd36b}50%{border-color:#8ee07a;box-shadow:0 0 10px 4px #8ee07a}}
 @media (prefers-reduced-motion:reduce){button.start{animation:none}}
 button.danger{color:#e32400}
+/* start screen */
+#gate{position:fixed;inset:0;z-index:50;width:100%;height:100%;margin:0;padding:16px;border:0;border-radius:0;box-shadow:none;background:#1c140e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;cursor:pointer}
+#gate:active,#gate:hover{transform:none;background:#1c140e}
+#gate canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:brightness(.55)}
+#gate .sign{position:relative;display:flex;align-items:center;gap:12px;padding:16px 22px;background:#f4f1e8;color:#111;border:4px solid #111;font-size:clamp(20px,5vw,40px);font-weight:700}
+#gate .sign img{width:1.3em;image-rendering:pixelated}
+#gate .press{position:absolute;bottom:24px;left:0;right:0;text-align:center;color:#fff;font-size:clamp(14px,2.5vw,20px)}

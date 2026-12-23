@@ -440,8 +440,18 @@ function musicLevel(){
 function playMusic(){ if(music.paused && settings.music) music.play().catch(()=>{}); }
 addEventListener('pointerdown', playMusic, true); addEventListener('keydown', playMusic, true);
 musicLevel();
-// Start straight away. A browser that blocks this starts it on the first click or key instead.
+// Try to start straight away; browsers that block this start it with the press that leaves the start screen.
 playMusic();
+// The start screen: the kitchen dimmed behind the title. Any key or a click goes in.
+const gate = $('gate');
+gate.querySelector('img').src = sprite('tomato');
+function enter(){ gate.hidden = true; playMusic(); SFX.play('button'); }
+gate.onclick = enter;
+addEventListener('keydown', ev => {
+  // browser shortcuts still work, and keys that can't unlock sound are ignored
+  if(gate.hidden || ev.metaKey || ev.ctrlKey || ev.altKey || ['Shift','Control','Alt','Meta','Escape'].includes(ev.key)) return;
+  ev.preventDefault(); ev.stopImmediatePropagation(); enter();
+}, true);
 $('logo').src = $('favicon').href = sprite('tomato');
 setInterval(() => {
   const running = k.running, washing = k.wash;
@@ -450,3 +460,5 @@ setInterval(() => {
   if((running && !k.running) || (washing && !k.wash)) render(); else live();
 }, 1000);
 render();
+gate.querySelector('canvas').getContext('2d').drawImage($('scene'), 0, 0);
+gate.focus();
