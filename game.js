@@ -1,6 +1,8 @@
 let k = newKitchen(), station = null, shelf = null, picked = null, amount = 'pinch', measure = {}, query = '', history = [], recipeAt = 0, tasted = '';
 const load = (key, empty) => ({...empty, ...JSON.parse(localStorage.getItem(key) || '{}')});
+const KEYS = {pantry:'w', bowl:'b', board:'e', fridge:'f', oven:'v', stove:'t', sink:'s', spices:'c', cupboard:'p'};
 let settings = load('cooking-settings', {hard:false, labels:true, cleanup:false});
+settings.keys = {...KEYS, ...settings.keys};
 let scores = load('cooking-scores', {eggs:[], pasta:[], pancakes:[]});
 const $ = id => document.getElementById(id);
 const btn = (a, label, on) => `<button data-a="${a}"${on?' class="on"':''}>${label}</button>`;
@@ -77,6 +79,8 @@ const settingsBox = () => box('SETTINGS',
   `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
   + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
   + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
+  + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes.</p><div class="keys">'
+  + Object.keys(KEYS).map(id=>`<label>${id}<input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut"></label>`).join('') + '</div>'
   + btn('close','close'));
 
 function fill(id, parts){
@@ -117,7 +121,7 @@ function render(){
     const note = $('popmsg') ? $('popmsg').textContent : '';
     $('pop').innerHTML = shelf==='settings' ? settingsBox() : box(shelf.toUpperCase(),
       `${shelves(SHELVES[shelf])}${shelfActions()}<p id="popmsg" role="status">${note}</p>` + btn('close','close') + (settings.hard?'':btn('undo','↶ undo')));
-    $('search').value = query; search(); $('search').focus({preventScroll:true});
+    if(shelf!=='settings'){ $('search').value = query; search(); $('search').focus({preventScroll:true}); }
   } else $('pop').innerHTML = '';
   document.querySelectorAll('.spot').forEach(g=>{ g.classList.toggle('on', g.dataset.a==='go:'+station); g.firstChild.hidden = !settings.labels; });
   $('undo').hidden = settings.hard;
@@ -130,7 +134,7 @@ function finished(id){
   if(id==='eggs') d.eggs = {n:3, bottom:85, top:85, brown:0, whisked:true, shell:0, spice:{pepper:0.06}, extras:{}};
   if(id==='pasta'){ d.sauce = {cook:500, scorch:0, pasta:{boxes:1}}; d.loose = {basil:1, cheese:1}; }
   if(id==='pancakes') d.stack = Array(6).fill({a:120, b:120, flips:1});
-  return dishPicture(d);
+  return foodIcon(d);
 }
 function tracker(id){
   const all = scores[id];
@@ -215,7 +219,8 @@ const DO = {
       if(k.sauce) k.sauce.cans++; else k.sauce = {cook:0, scorch:0, sinceStir:0, stirs:0, cans:1, pasta:null};
       k.panT -= (k.panT-ROOM)*0.3; return say('Tomatoes into the pan. Hiss!'); }
     else addTo(heap(where), id, q);
-    say(`Added ${size ? size+' of ' : ''}${id} to the ${where}.`);
+    const total = where==='bowl' && id==='milk' ? k.bowl.milk : (id==='butter'||id==='oil') && where==='pan' ? k.butter[id] : id==='pasta' && where==='pot' && k.pot ? k.pot.pasta.boxes : heap(where)[id];
+    say(`Added ${size ? size+' of ' : ''}${id} to the ${where}. Now in there: ${list({[id]:total})}.`);
   },
   dice: i => { k.board[i].chopped = true; say('Chop chop chop.'); },
   move: (i, where) => {
@@ -236,8 +241,9 @@ const DO = {
   amt: a => { amount = a; },
   sp: (where, s) => {
     if(where!=='bowl' && !k[where+'Out']) return say(`Take the ${where} out of the cupboard first.`);
-    addTo(where==='bowl' ? k.bowl.spice : where==='pot' ? k.potSpice : k.eggs ? k.eggs.spice : k.looseSpice, s, AMOUNTS[amount]);
-    say(`Added ${amount} of ${s} to the ${where}.`); },
+    const spice = where==='bowl' ? k.bowl.spice : where==='pot' ? k.potSpice : k.eggs ? k.eggs.spice : k.looseSpice;
+    addTo(spice, s, AMOUNTS[amount]);
+    say(`Added ${amount} of ${s} to the ${where}. Now in there: ${+spice[s].toFixed(2)} tsp.`); },
   stir: () => { if(k.eggs){ stir(k); say('You fold the eggs around the pan.'); }
     else if(k.sauce){ k.sauce.sinceStir = 0; k.sauce.stirs++; say('You stir the sauce.'); }
     else say(panFull() ? 'You stir the pan.' : 'Nothing to stir.'); },
@@ -295,14 +301,32 @@ document.addEventListener('change', ev => {
   if(s==='hard') history = [];
   localStorage.setItem('cooking-settings', JSON.stringify(settings)); render();
 });
-document.addEventListener('input', ev => { if(ev.target.id==='search'){ query = ev.target.value; search(); } });
-// Esc: back to the kitchen. R: recipes (not while typing). Cmd/Ctrl + comma: settings, + N: reset.
+document.addEventListener('input', ev => {
+  if(ev.target.id==='search'){ query = ev.target.value; search(); }
+  const id = ev.target.dataset.key; if(!id) return;
+  const key = ev.target.value.slice(-1).toLowerCase(), old = settings.keys[id];
+  if(key.trim() && key!=='r'){
+    const other = Object.keys(KEYS).find(x=>x!==id && settings.keys[x]===key);
+    if(other) settings.keys[other] = old;   // swap, so no two share a key
+    settings.keys[id] = key; localStorage.setItem('cooking-settings', JSON.stringify(settings));
+  }
+  document.querySelectorAll('[data-key]').forEach(el => el.value = settings.keys[el.dataset.key]);
+});
+// Esc: back to the kitchen. Letters open things (not while typing).
+// Cmd/Ctrl with comma: settings, N: reset, Z: undo.
 document.addEventListener('keydown', ev => {
-  const command = ev.metaKey || ev.ctrlKey;
-  if(ev.key==='Escape'){ $('card').hidden = true; $('recipe').hidden = true; shelf = null; station = null; say(''); scrollTo(0,0); render(); }
-  else if(ev.key===',' && command){ ev.preventDefault(); $('recipe').hidden = true; act('settings'); }
-  else if(ev.key.toLowerCase()==='n' && command){ ev.preventDefault(); $('recipe').hidden = true; act('reset'); }
-  else if(ev.key.toLowerCase()==='r' && !command && !ev.altKey && !ev.repeat && ev.target.tagName!=='INPUT'){ shelf = null; act('recipe'); }
+  const command = ev.metaKey || ev.ctrlKey, key = ev.key.toLowerCase(), t = ev.target;
+  if(ev.key==='Escape'){ $('card').hidden = true; shelf = null; station = null; say(''); scrollTo(0,0); render(); }
+  else if(command){
+    if(key===','){ ev.preventDefault(); $('recipe').hidden = true; act('settings'); }
+    else if(key==='n'){ ev.preventDefault(); $('recipe').hidden = true; act('reset'); }
+    else if(key==='z' && !ev.shiftKey && !(t.tagName==='INPUT' && t.type!=='checkbox' && t.value)){ ev.preventDefault(); act('undo'); }
+  }
+  else if(!ev.altKey && !ev.repeat && !(t.tagName==='INPUT' && t.type!=='checkbox')){
+    const place = Object.keys(KEYS).find(x=>settings.keys[x]===key);
+    if(key==='r'){ shelf = null; act('recipe'); }
+    else if(place){ ev.preventDefault(); $('card').hidden = true; shelf = null; act('go', [place]); }
+  }
 });
 setInterval(() => {
   const running = k.running, washing = k.wash;

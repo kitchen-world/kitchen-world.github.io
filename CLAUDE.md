@@ -15,6 +15,6 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 
 ## Status
 - Last updated: 2026-12-22
-- Where we are: Three recipes playable and scored (eggs, spaghetti, pancakes). Shelf search bars; non-Cmd shortcuts ignored while typing (Esc still exits); Cmd/Ctrl+N resets (browsers may keep Cmd+N).
+- Where we are: Three recipes playable and scored (eggs, spaghetti, pancakes). Station letter shortcuts (editable in Settings, ignored while typing), R recipes, Esc kitchen (leaves recipes open), Cmd/Ctrl+comma, N, Z.
 - Food rules live in `sim.js` (scorePasta, scoreEggs); recipe text and source links in `data.js`. Loose ingredients with no food model just sit in the pan/pot.
 - Next steps: The player tries pancakes; later chicken stir-fry + rice, oven + muffins.

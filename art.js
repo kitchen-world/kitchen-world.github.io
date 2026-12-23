@@ -158,14 +158,29 @@ function boardPicture(c,board){
   p.obj(o=>o.r(80,34,8,3,'#9aa3ac'));p.obj(o=>{o.r(81,37,7,15,'#5b3a26');o.r(82,52,5,2,'#5b3a26');});
   for(const y of [40,45,50]) p.r(84,y,1,2,'#d8dee4');
 }
+// A short stack with a pat of butter: three show, however many were made.
+function stackPicture(p,cakes,cx,base){
+  const top=cakes.slice(-3);
+  top.forEach((c,i)=>{const y=base-i*4; p.obj(o=>{o.e(cx,y+2,13,6,cakeColor(Math.min(c.a,c.b)*.8));o.e(cx,y,13,6,cakeColor(c.flips?c.b:0));});});
+  const y=base-(top.length-1)*4;
+  p.obj(o=>{o.r(cx-4,y-3,8,4,'#ffe27a');o.r(cx-4,y+1,8,1,'#f2c53d');});p.r(cx-3,y-2,3,1,'#fff6c2');
+}
+// Just the food, for the recipe cards.
+function foodIcon(k){
+  const c=canvas(40,28), p=painter(c.getContext('2d'));
+  if(k.eggs) eggFood(p,k.eggs,20,14,16,10);
+  else if(k.stack.length) stackPicture(p,k.stack,20,18);
+  else p.obj(o=>pastaDish(o,k,20,14,18,11));
+  return c.toDataURL();
+}
 function dishPicture(k){
   const c=canvas(64,44), p=painter(c.getContext('2d'));
   p.e(38,26,26,17,'#00000022');
   p.obj(o=>o.e(36,23,26,18,'#dfe8f5'));
   p.e(36,22,25,17,'#f4f7fc');p.e(36,23,20,13,'#c9d8ee');p.e(36,24,19,12,'#ffffff');
   for(let i=0;i<20;i++){const a=i*Math.PI/10;p.r(36+Math.cos(a)*22.5,22+Math.sin(a)*15,1,1,'#6f9bd1');}
-  const cakes=[...k.stack,...k.cakes].slice(0,8);
-  if(cakes.length) cakes.forEach((c,i)=>{const y=30-i*3; p.obj(o=>{o.e(36,y+2,13,6,cakeColor(Math.min(c.a,c.b)*.8));o.e(36,y,13,6,cakeColor(c.flips?c.b:0));});});
+  const cakes=[...k.stack,...k.cakes];
+  if(cakes.length) stackPicture(p,cakes,36,26);
   else if(k.eggs) eggFood(p,k.eggs,36,22,15,9);
   else { pastaDish(p,k,36,23,15,9); }
   p.obj(o=>{o.r(3,8,1,8,'#b8bfc6');o.r(5,8,1,8,'#b8bfc6');o.r(7,8,1,8,'#b8bfc6');o.r(3,15,5,3,'#b8bfc6');o.r(5,18,1,18,'#b8bfc6');});
@@ -259,6 +274,10 @@ function scenePicture(c,k){
     const food=smoking(k)?'#222':e?(e.brown>8?'#8a5322':'#ffd24a'):k.sauce?'#c93822':k.cakes.length?cakeColor(100):k.butter?'#ffe27a':null;
     if(food) p.r(181,60,9,2,food);
   }
+  // finished pancakes wait on a plate beside the stove
+  if(k.stack.length){ p.obj(o=>o.r(134,70,20,2,'#f4f7fc'));
+    const n=Math.min(k.stack.length,12);
+    p.obj(o=>{for(let i=0;i<n;i++)o.r(137,68-i*2,14,2,i%2?'#f3d796':'#d9953f');}); }
   if(k.potOut){p.obj(o=>{o.r(161,55,13,9,'#aab2ba');o.r(160,55,15,2,'#dfe5ea');});if(k.pot&&k.pot.pasta)p.r(164,53,7,2,'#f2c14e');}
   for(const [x,h] of [[167,k.potHeat],[185,k.heat]]){const w={off:0,low:2,med:3,high:4}[h];if(w)p.r(x-w,65,w*2+1,2,'#ff6a1a');}
   const steam=(x,col)=>{p.r(x,50,2,4,col);p.r(x+2,46,2,4,col);};
