@@ -9,7 +9,7 @@ const btn = (a, label, on) => `<button data-a="${a}"${on?' class="on"':''}>${lab
 // "plate it" only shows where there is food
 const hasFood = from => from==='pan' ? !!(k.eggs || k.butter || k.sauce || k.garlic || k.cakes.length || k.stack.length || any(k.loose) || any(k.looseSpice))
   : from==='pot' ? !!(any(k.potStuff) || any(k.potSpice) || k.drained || (k.pot && k.pot.pasta))
-  : from==='bowl' ? !bowlEmpty() : k.board.length > 0;
+  : from==='bowl' && !bowlEmpty();
 const plateBtn = from => hasFood(from) ? `<button class="plate" data-a="plate:${from}">plate it</button>` : '';
 const box = (title, body) => `<div class="box"><h2>${title}</h2>${body}</div>`;
 const art = id => `<canvas id="${id}" class="art" width="96" height="56"></canvas>`;
@@ -60,7 +60,7 @@ const PANELS = {
     + (k.panOut || k.potOut ? '' : box('STOVE', '<p>Nothing on the stove.</p>' + btn('go:cupboard','open the cupboard'))) + timerBox(),
   board: () => box('CUTTING BOARD', art('pic') + (k.board.length
       ? k.board.map((it,i)=>`<p>${it.chopped?(it.id==='garlic'?'Sliced ':'Diced '):'Whole '}${it.id} ${it.chopped ? ['bowl','pan','pot'].map(w=>btn(`move:${i}:${w}`,'to '+w)).join('') : btn('dice:'+i, it.id==='garlic'?'slice':'dice')}</p>`).join('') + btn('clear','sweep into bin')
-      : '<p class="dim">Nothing on the board.</p>') + plateBtn('board')),
+      : '<p class="dim">Nothing on the board.</p>')),
   cupboard: () => box('CUPBOARD', art('pic') + ['pan','pot'].map(v=>btn('stow:'+v, (k[v+'Out']?'put away the ':'take out the ')+v)).join('')),
   bin: () => box('BIN', '<p>Throw things away.</p>' + btn('dump','empty the bowl') + btn('bintoss','scrape the pan and stack') + btn('emptypot','empty the pot') + btn('clear','clear the board')),
   sink: () => box('SINK', art('pic') + `<p id="washing">${k.wash ? '' : k.dirty ? 'The dishes are dirty.' : 'Ready when you are.'}</p>` + btn('wash','wash dishes')
@@ -337,7 +337,7 @@ const DO = {
   skip: () => { if(!k.timer) return say('Add some time first.'); k.running = true; while(k.running) step(k); say('DING! Time skipped.'); },
   bintoss: () => { DO.toss(); k.stack = []; },
   toss: () => { k.sauce = null; k.garlic = null; k.eggs = null; k.butter = null; k.loose = {}; k.looseSpice = {}; k.cakes = []; say('Pan scraped into the bin.'); },
-  // Anything can be plated, from the pan, pot, bowl or board. A score only comes from a recipe's own dish in the pan.
+  // Anything can be plated from the pan, pot or bowl. A score only comes from a recipe's own dish in the pan.
   plate: (from='pan') => {
     const loose = {}, spice = {}, plate = newKitchen();
     let eggs = 0, noodles = false;
@@ -346,7 +346,7 @@ const DO = {
       Object.assign(loose, k.potStuff); Object.assign(spice, k.potSpice); noodles = !!(k.drained || (k.pot && k.pot.pasta));
     } else if(from==='bowl'){
       Object.assign(loose, k.bowl.extras, k.bowl.milk ? {milk:k.bowl.milk} : {}); Object.assign(spice, k.bowl.spice); eggs = k.bowl.eggs;
-    } else if(from==='board') k.board.forEach(it => addTo(loose, it.id));
+    }
     const id = k.recipe, r = RECIPES.find(x=>x.id===id);
     const ready = from==='pan' && (id==='eggs' ? k.eggs : id==='pancakes' ? k.cakes.length||k.stack.length : id==='pasta' ? k.sauce : false);
     const result = !ready ? null : id==='eggs' ? scoreEggs(k.eggs, k.butter) : id==='pasta' ? scorePasta(k) : scorePancakes(k);
@@ -359,8 +359,7 @@ const DO = {
     const picture = dishPicture(from==='pan' ? k : plate);
     if(from==='pan') Object.assign(k, {eggs:null, butter:null, sauce:null, garlic:null, loose:{}, looseSpice:{}, cup:false, cakes:[], stack:[], heat:'off'});
     else if(from==='pot') Object.assign(k, {pot:null, potStuff:{}, potSpice:{}, drained:null, potHeat:'off'});
-    else if(from==='bowl') k.bowl = newBowl();
-    else k.board = [];
+    else k.bowl = newBowl();
     k.dirty = true;
     const before = unlocked('pasta');
     if(result){
@@ -438,6 +437,14 @@ document.addEventListener('keydown', ev => {
     if(key===','){ ev.preventDefault(); $('recipe').hidden = true; act('settings'); }
     else if(key==='z' && !ev.shiftKey && !(t.tagName==='INPUT' && !['checkbox','range'].includes(t.type) && t.value)){ ev.preventDefault(); act('undo'); }
   }
+  // Enter does the main thing: confirm a reset, or start the recipe you are reading.
+  // A button or link you tabbed to still gets its own Enter.
+  else if(ev.key==='Enter'){
+    if(ev.repeat || ['BUTTON','A','INPUT'].includes(t.tagName)) return;
+    const start = $('recipe').querySelector('button.start');
+    if(!$('card').hidden){ if($('card').querySelector('[data-a="reset"]')){ ev.preventDefault(); act('reset'); } }
+    else if(!shelf && !$('recipe').hidden && start){ ev.preventDefault(); start.click(); }
+  }
   else if(!ev.altKey && !ev.repeat && !(t.tagName==='INPUT' && !['checkbox','range'].includes(t.type))){
     const place = Object.keys(KEYS).find(x=>settings.keys[x]===key), open = shelf || station;
     if(key==='r'){ shelf = null; act('recipe'); }
@@ -450,8 +457,8 @@ document.addEventListener('keydown', ev => {
     else if(place){ ev.preventDefault(); $('card').hidden = true; shelf = null; act('go', [place]); }
   }
 });
-// A mouse click shouldn't leave a focus ring behind for the next key press to reveal.
-document.addEventListener('click', ev => { if(ev.detail) ev.target.closest('.spot')?.blur(); });
+// A mouse click shouldn't leave a button focused: no stray ring, and Enter stays free.
+document.addEventListener('click', ev => { if(ev.detail) ev.target.closest('button')?.blur(); });
 const applyVolume = () => SFX.master((settings.sfx/6)**2);   // 6 is the level the sounds were balanced at
 applyVolume();
 // Background music loops on its own player. Browsers only let it start after a click or key press.

@@ -20,7 +20,7 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 ## Decisions
 - Front-on pixel kitchen; stations open close-up panels. Recipe tab closed by default, no "why". Fun and realistic with grace.
 - Strict scoring: only a started recipe's dish plated from the pan is scored; extra butter is free up to 4 tbsp.
-- "plate it" is yellow and shows only where there is food (pan, pot, bowl, board).
+- "plate it" is yellow and shows only where there is food (pan, pot, bowl; never the cutting board).
 - Eggs open from the start; 8/10 on eggs unlocks spaghetti and pancakes.
 - `volumes.js` holds the user's locked levels: never reset or rescale them. Sound Lab was removed at their request.
 - Settings has 0-10 sliders for effects (6 = as balanced) and music (`sfx/music.mp3`, looped).
