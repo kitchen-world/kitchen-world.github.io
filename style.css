@@ -51,3 +51,5 @@ header button,header span{font-size:12px}header button{padding:2px 7px;margin:0}
 .keys label{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
 .keys input{font:inherit;width:34px;text-align:center;border:2px solid var(--ink);background:var(--panel)}
 #logo{height:24px;width:24px;vertical-align:-6px;image-rendering:pixelated}
+.face{display:block;width:min(100%,288px);margin:0 auto;image-rendering:pixelated}
+#digital{text-align:center;font-size:24px;font-weight:bold;letter-spacing:2px}

@@ -26,7 +26,7 @@ const bowlText = () => { const b = k.bowl, x = list(b.extras);
 
 // name, station id, left/top/width/height in scene pixels
 const SPOTS = [['PANTRY','pantry',3,10,40,88],['SPICES','spices',47,14,37,35],['BOARD','board',49,60,24,37],['BOWL','bowl',76,52,26,45],
-  ['SINK','sink',103,56,26,41],['CUPBOARD','cupboard',130,75,27,22],['STOVE','stove',158,55,36,21],['OVEN','oven',158,76,36,21],['BIN','bin',198,73,15,23],['FRIDGE','fridge',214,24,23,72]];
+  ['SINK','sink',103,56,26,41],['CUPBOARD','cupboard',130,75,27,22],['STOVE','stove',158,55,36,21],['OVEN','oven',158,76,36,21],['BIN','bin',198,73,15,23],['FRIDGE','fridge',214,24,23,72],['CLOCK','clock',197,6,17,17]];
 $('set').insertAdjacentHTML('beforeend', SPOTS.map(([n,id,x,y,w,h]) =>
   `<button class="spot" data-a="go:${id}" aria-label="${n}" style="left:${x/2.4}%;top:${y/1.12}%;width:${w/2.4}%;height:${h/1.12}%"><span>${n}</span></button>`).join(''));
 
@@ -107,6 +107,7 @@ function live(){
   if(station==='sink'){ sinkPicture($('pic'), k); if(k.wash) $('washing').textContent = `Scrubbing... ${k.wash}s`; }
   $('clock').textContent = 'TIMER ' + mmss(k.timer) + ' · HEAT ' + k.heat.toUpperCase() + (k.potHeat==='off' ? '' : ' / POT ' + k.potHeat.toUpperCase());
   scenePicture($('scene'), k);
+  if($('face')){ const now=new Date(); bigClockPicture($('face'), now); $('digital').textContent = now.toLocaleTimeString(); }
 }
 function render(){
   const typing = document.activeElement?.id==='search';
@@ -120,11 +121,12 @@ function render(){
   $('pop').hidden = !shelf;
   if(shelf){
     const note = $('popmsg') ? $('popmsg').textContent : '';
-    $('pop').innerHTML = shelf==='settings' ? settingsBox() : box(shelf.toUpperCase(),
+    $('pop').innerHTML = shelf==='settings' ? settingsBox() : shelf==='clock' ? box('CLOCK',
+      '<canvas id="face" class="face" width="96" height="96" role="img" aria-label="clock"></canvas><p id="digital"></p>' + btn('close','close')) : box(shelf.toUpperCase(),
       `${shelves(SHELVES[shelf])}${shelfActions()}<p id="popmsg" role="status">${note}</p>` + btn('close','close') + (settings.hard?'':btn('undo','↶ undo')));
-    if(shelf!=='settings'){ $('search').value = query; search(); if(typing) $('search').focus({preventScroll:true}); }
+    if(SHELVES[shelf]){ $('search').value = query; search(); if(typing) $('search').focus({preventScroll:true}); }
   } else $('pop').innerHTML = '';
-  document.querySelectorAll('.spot').forEach(g=>{ g.classList.toggle('on', g.dataset.a==='go:'+station); g.firstChild.hidden = !settings.labels; });
+  document.querySelectorAll('.spot').forEach(g=>{ g.classList.toggle('on', g.dataset.a==='go:'+station); g.firstChild.hidden = !settings.labels || g.dataset.a==='go:clock'; });
   $('undo').hidden = settings.hard;
   $('reset').hidden = settings.cleanup;
   live();
@@ -160,7 +162,7 @@ const DO = {
     const b = k.bowl, food = panFull() || potFull() || k.drained || k.stack.length || k.board.length || b.eggs || b.milk || any(b.extras) || any(b.spice);
     if(food && !k.dirty) return say('Toss the food in the pan, pot, bowl and board first.');
     wash(k); say('Washing up...'); },
-  go: s => { if(SHELVES[s]){ shelf = s; picked = null; query = ''; say(''); } else station = s; },
+  go: s => { if(s==='clock') shelf = s; else if(SHELVES[s]){ shelf = s; picked = null; query = ''; say(''); } else station = s; },
   pick: id => { picked = id; say(''); },
   choose: i => { recipeAt = +i; },
   begin: id => {
@@ -333,7 +335,7 @@ document.addEventListener('keydown', ev => {
 });
 // A mouse click shouldn't leave a focus ring behind for the next key press to reveal.
 document.addEventListener('click', ev => { if(ev.detail) ev.target.closest('.spot')?.blur(); });
-$('logo').src = $('favicon').href = logoPicture();
+$('logo').src = $('favicon').href = sprite('tomato');
 setInterval(() => {
   const running = k.running, washing = k.wash;
   if(step(k)==='ding') say('DING! Timer done.');

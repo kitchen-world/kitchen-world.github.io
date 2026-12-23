@@ -306,11 +306,18 @@ function clockPicture(c,sec){
     p.r(x,y+14,3,10,has('e'));p.r(x,y+2,3,10,has('f'));p.r(x+2,y+12,10,3,has('g'));});
   p.r(62,22,3,3,on);p.r(62,32,3,3,on);
 }
-// The little tomato from the cutting board, enlarged crisply for the title and tab.
-function logoPicture(){
-  const small=canvas(11,11), p=painter(small.getContext('2d'));
-  p.obj(o=>o.e(5,6,3,3,'#e6412c')); p.r(5,2,1,2,'#4c8a2c');
-  const big=canvas(66,66), b=big.getContext('2d');
-  b.imageSmoothingEnabled=false; b.drawImage(small,0,0,66,66);
-  return big.toDataURL();
+// The wall clock up close.
+const DIGITS=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001',
+  '111100111001111','111100111101111','111001001001001','111101111101111','111101111001111'];
+function bigClockPicture(c,now){
+  const p=clear(c);
+  p.obj(o=>o.e(48,48,45,45,'#a9643b')); p.obj(o=>o.e(48,48,39,39,'#fffaf0'));
+  const at=(turns,r)=>{const a=turns*2*Math.PI; return [48+Math.round(Math.sin(a)*r), 48-Math.round(Math.cos(a)*r)];};
+  for(let i=0;i<60;i++){const [x,y]=at(i/60,36); p.r(x,y,i%5?1:2,i%5?1:2,i%5?'#b9a98c':'#222');}
+  for(let n=1;n<=12;n++){const [x,y]=at(n/12,29), t=String(n);
+    [...t].forEach((d,i)=>[...DIGITS[d]].forEach((on,j)=>{ if(+on) p.r(x-t.length*2+1+i*4+j%3, y-2+Math.floor(j/3),1,1,'#222'); }));}
+  const hand=(turns,len,w,col)=>{for(let i=-3;i<=len;i++){const [x,y]=at(turns,i); p.r(x-(w>>1),y-(w>>1),w,w,col);}};
+  const h=now.getHours()%12, m=now.getMinutes(), sec=now.getSeconds();
+  hand((h+m/60)/12,17,3,'#222'); hand((m+sec/60)/60,28,2,'#222'); hand(sec/60,31,1,'#e32400');
+  p.e(48,48,3,3,'#e32400');
 }
