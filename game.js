@@ -435,11 +435,13 @@ music.loop = true;
 // quieter while the score card is up, like the other background sounds
 function musicLevel(){
   const duck = !$('card').hidden && $('card').querySelector('.dish') ? 0.3 : 1;
-  music.volume = (settings.music/10)**2 * duck;
+  music.volume = (settings.music/10)**2 * 0.65 * duck;
 }
 function playMusic(){ if(music.paused && settings.music) music.play().catch(()=>{}); }
 addEventListener('pointerdown', playMusic, true); addEventListener('keydown', playMusic, true);
 musicLevel();
+// Start straight away. A browser that blocks this starts it on the first click or key instead.
+playMusic();
 $('logo').src = $('favicon').href = sprite('tomato');
 setInterval(() => {
   const running = k.running, washing = k.wash;
