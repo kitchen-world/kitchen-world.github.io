@@ -333,7 +333,7 @@ document.addEventListener('keydown', ev => {
 });
 // A mouse click shouldn't leave a focus ring behind for the next key press to reveal.
 document.addEventListener('click', ev => { if(ev.detail) ev.target.closest('.spot')?.blur(); });
-$('logo').src = $('favicon').href = sprite('tomato');
+$('logo').src = $('favicon').href = logoPicture();
 setInterval(() => {
   const running = k.running, washing = k.wash;
   if(step(k)==='ding') say('DING! Timer done.');

@@ -306,3 +306,11 @@ function clockPicture(c,sec){
     p.r(x,y+14,3,10,has('e'));p.r(x,y+2,3,10,has('f'));p.r(x+2,y+12,10,3,has('g'));});
   p.r(62,22,3,3,on);p.r(62,32,3,3,on);
 }
+// The little tomato from the cutting board, enlarged crisply for the title and tab.
+function logoPicture(){
+  const small=canvas(11,11), p=painter(small.getContext('2d'));
+  p.obj(o=>o.e(5,6,3,3,'#e6412c')); p.r(5,2,1,2,'#4c8a2c');
+  const big=canvas(66,66), b=big.getContext('2d');
+  b.imageSmoothingEnabled=false; b.drawImage(small,0,0,66,66);
+  return big.toDataURL();
+}
