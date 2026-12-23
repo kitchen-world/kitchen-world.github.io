@@ -89,6 +89,7 @@ function pastaDish(p,k,cx,cy,rx,ry){
   if(s) p.e(cx,cy,rx,ry,s.scorch>8?'#6b1f16':s.cook<240?'#ef5a3c':s.cook<1300?'#c93822':'#93281a');
   if(s&&s.pasta) strands(p,cx,cy,rx-3,ry-2,28+s.pasta.boxes*6);
   if(s&&!s.pasta) scatter(p,{x:.6},{x:'#ff8a5c'},cx,cy,rx*.8,ry*.8,2,12);
+  if(k.noodles?.boxes && !s?.pasta) strands(p,cx,cy,rx-3,ry-2,28+k.noodles.boxes*6);
   if(k.garlic) chips(p,k.garlic,cx,cy,rx*.7,ry*.7);
   scatter(p,pooled(p,k.loose,cx,cy,rx,ry),EXTRA_COLOR,cx,cy,rx*.7,ry*.7,2,8);
   scatter(p,k.looseSpice,{...SPICE_COLOR,salt:'#ffffff'},cx,cy,rx*.8,ry*.8);

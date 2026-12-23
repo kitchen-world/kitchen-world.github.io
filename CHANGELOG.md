@@ -1,0 +1,24 @@
+# Kitchen World changelog
+
+## 1.4.0 (2026-12-23)
+- Music player at the top (previous, play/pause, next) and two jazz songs.
+- The Reset Kitchen button asks before resetting, and a reset cuts off all sound effects.
+- Cooked spaghetti can be drained and put in the pan without starting the recipe.
+
+## 1.3.1 (2026-12-23)
+- Enter starts a recipe or confirms a reset.
+- Food can no longer be plated from the cutting board.
+
+## 1.3.0 (2026-12-23)
+- First-time tutorial.
+- Yellow "plate it" button for anything in the pan, pot or bowl.
+
+## 1.2.0 (2026-12-23)
+- Sound effects and background music.
+
+## 1.1.0 (2026-12-22)
+- New name, Kitchen World, with a live clock.
+- Recipes to unlock, measured amounts, and putting away the pan and pot.
+
+## 1.0.0 (2026-12-22)
+- First online version: scrambled eggs, tomato garlic spaghetti and pancakes.

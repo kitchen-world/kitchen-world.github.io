@@ -26,6 +26,10 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 - Settings has 0-10 sliders for effects (6 = as balanced) and music (`sfx/music.mp3`, looped).
 - Browsers may block music until the first click or key; the user rejected a start screen for this.
 
+## Changelog
+- On every publish, add a version and date to `CHANGELOG.md` and the public Craft doc (link in `CHANGELOG` in game.js). Middle number = new features, last = small fixes.
+- Craft connector is waiting on approval by organization owners; until then keep CHANGELOG.md current and copy it over later.
+
 ## Status
 - Last updated: 2026-12-23
 - Where we are: Published and matching local: tutorial, sound effects, music, plating changes, three scored recipes.

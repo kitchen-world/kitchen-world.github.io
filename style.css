@@ -75,3 +75,5 @@ button.danger{color:#e32400}
 .ringed{outline:4px solid #3f9b35;outline-offset:3px}
 button.plate{background:#ffd54a;font-weight:bold}
 button.plate:hover{background:#ffc21f}
+#player{display:flex;gap:4px}#player svg{width:12px;height:10px;fill:currentColor;display:block;margin:2px 0}
+#player .off,#player.playing .on{display:none}#player.playing .off{display:block}

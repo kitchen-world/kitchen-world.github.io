@@ -6,6 +6,9 @@ const SFX = (() => {
   const FADES = {sizzle:{in:1.2, out:3}};   // seconds; other loops start and stop almost at once
   const ctx = new AudioContext(), out = ctx.createGain(), buffers = {}, shots = {}, gains = {};
   out.connect(ctx.destination);
+  let bus;   // everything plays through this, so it can all be cut at once
+  const freshBus = () => { bus?.disconnect(); bus = ctx.createGain(); bus.connect(out); };
+  freshBus();
   const level = name => (typeof SOUND_VOLUMES==='object' && name in SOUND_VOLUMES ? SOUND_VOLUMES[name] : 70)/100;
 
   // Cut the silence off both ends so sounds start the moment you click.
@@ -34,7 +37,7 @@ const SFX = (() => {
   const wake = () => { if(ctx.state==='suspended') ctx.resume(); };
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
 
-  function channel(value){ const g = ctx.createGain(); g.gain.value = value; g.connect(out); return g; }
+  function channel(value){ const g = ctx.createGain(); g.gain.value = value; g.connect(bus); return g; }
   const gainFor = (name, vol) => vol*vol*(gains[name]||1);   // squared: sliders feel even
   function source(name, dest, loops){ const s = ctx.createBufferSource(); s.buffer = buffers[name]; s.loop = loops; s.connect(dest); return s; }
   function jingle(vol){
@@ -71,6 +74,7 @@ const SFX = (() => {
       volume(v){ vol = v; set(); }, strength(x){ if(x!==strength){ strength = x; set(); } }};
   }
   const stop = name => { shots[name]?.stop(); };
+  const stopAll = () => { Object.values(shots).forEach(s => s.stop()); freshBus(); };
   const master = v => out.gain.value = v;
-  return {play, stop, loop, master, level, loaded, shots:['button','drawer','crack','chop','whisk','stir','season','sweep','milk','faucet','panaway','ding','jingle'], loops:LOOPS};
+  return {play, stop, stopAll, loop, master, level, loaded, shots:['button','drawer','crack','chop','whisk','stir','season','sweep','milk','faucet','panaway','ding','jingle'], loops:LOOPS};
 })();

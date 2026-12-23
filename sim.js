@@ -3,7 +3,7 @@ const ROOM = 20, HEATS = {off:ROOM, low:120, med:170, high:230};
 
 function newKitchen(){
   return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false, wash:0, dirty:false,
-    pot:null, potHeat:'off', garlic:null, sauce:null, drained:null, cup:false,
+    pot:null, potHeat:'off', garlic:null, sauce:null, noodles:null, drained:null, cup:false,
     recipe:null, panOut:true, potOut:true, potStuff:{}, potSpice:{}, cakes:[], stack:[]};
 }
 function newBowl(){ return {eggs:0, shell:0, milk:0, mixed:0, portions:null, whisked:false, spice:{}, extras:{}}; }
@@ -27,7 +27,7 @@ function stir(k){
   e.bottom = e.top = (e.bottom+e.top)/2; e.sinceStir = 0; e.stirs++;
 }
 function wash(k){ k.wash = 5; k.heat = 'off'; k.potHeat = 'off'; }
-function finishWash(k){ Object.assign(k, {bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, drained:null, cup:false, potStuff:{}, potSpice:{}, cakes:[], stack:[]}); }
+function finishWash(k){ Object.assign(k, {bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, noodles:null, drained:null, cup:false, potStuff:{}, potSpice:{}, cakes:[], stack:[]}); }
 // Advance one second.
 function step(k){
   if(k.wash && !--k.wash) finishWash(k);
