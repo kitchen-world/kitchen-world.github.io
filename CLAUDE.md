@@ -10,11 +10,11 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 - Double-click `index.html`. For testing: `python3 -m http.server 8765` in this folder.
 
 ## Decisions
-- Layout: front-on pixel kitchen; clicking a station opens a close-up panel. Recipe tab closed by default, no "why". Fun and realistic with grace; seasoning is free unless extreme.
+- Layout: front-on pixel kitchen; clicking a station opens a close-up panel. Recipe tab closed by default, no "why". Fun and realistic with grace. Scoring is strict: only recipes started from the Recipes tab are scored, and 10/10 needs every listed ingredient and step, nothing extra.
 - Full ideas: pick ingredients/spices; actions (dice, mix, chop, measure, crack eggs, fill muffin tray); stove and oven with adjustable heat and a skippable timer.
 
 ## Status
 - Last updated: 2026-12-22
-- Where we are: Two recipes playable (scrambled eggs, tomato garlic spaghetti) with pot, sauce, sink drain/wash, custom red-digit timer, clean-up mode and a Recipes tab.
-- Food rules live in `sim.js` (scorePasta, stepPasta); recipe text and source links in `data.js`.
-- Next steps: The player tries pasta; then chicken stir-fry + rice, oven + muffins.
+- Where we are: Two recipes playable and scored (eggs, spaghetti), with start/stop recipe, score history, cupboard for pan/pot, clean-up mode. Keys: R recipes, Esc kitchen, Cmd+, settings.
+- Food rules live in `sim.js` (scorePasta, scoreEggs); recipe text and source links in `data.js`. Loose ingredients with no food model just sit in the pan/pot.
+- Next steps: The player tries it; then chicken stir-fry + rice, oven + muffins.

@@ -3,7 +3,8 @@ const ROOM = 20, HEATS = {off:ROOM, low:120, med:170, high:230};
 
 function newKitchen(){
   return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false, wash:0, dirty:false,
-    pot:null, potHeat:'off', garlic:null, sauce:null, drained:null, cup:false};
+    pot:null, potHeat:'off', garlic:null, sauce:null, drained:null, cup:false,
+    recipe:null, panOut:true, potOut:true, potStuff:{}, potSpice:{}};
 }
 function newBowl(){ return {eggs:0, shell:0, milk:false, whisked:false, spice:{}, extras:{}}; }
 
@@ -25,16 +26,16 @@ function stir(k){
   e.bottom = e.top = (e.bottom+e.top)/2; e.sinceStir = 0; e.stirs++;
 }
 function wash(k){ k.wash = 5; k.heat = 'off'; k.potHeat = 'off'; }
-function finishWash(k){ Object.assign(k, {bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, drained:null, cup:false}); }
+function finishWash(k){ Object.assign(k, {bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, drained:null, cup:false, potStuff:{}, potSpice:{}}); }
 // Advance one second.
 function step(k){
   if(k.wash && !--k.wash) finishWash(k);
   const target = HEATS[k.heat];
   k.panT += (target-k.panT)/(target>k.panT ? 25 : 90);
   if(k.butter){
-    if(k.butter.oil) k.butter.melt = 1;
+    if(!k.butter.butter) k.butter.melt = 1;
     if(k.panT>40) k.butter.melt = Math.min(1, k.butter.melt + (k.panT-40)/1500);
-    const limit = k.butter.oil ? 200 : 160;
+    const limit = k.butter.butter ? 160 : 200;
     if(!k.eggs && !k.sauce && k.panT>limit) k.butter.brown += (k.panT-limit)/60;
   }
   const e = k.eggs;
@@ -72,41 +73,61 @@ const potLook = pot => pot.temp<50 ? 'The water is still cool.' : pot.temp<80 ? 
 const garlicLook = b => b<15 ? 'The garlic is still raw.' : b<=70 ? 'The garlic is pale gold and smells amazing.' : b<=120 ? 'The garlic is turning brown.' : 'The garlic is burnt and bitter!';
 const sauceLook = s => (s.scorch>8 ? 'Scorched on the bottom! ' : '') + (s.cook<180 ? 'The sauce is bright and watery.' : s.cook<360 ? 'The sauce is bubbling and starting to thicken.' : s.cook<=1300 ? 'The sauce is thick and glossy.' : 'The sauce is dark and very thick.');
 
-// Same 100-point idea as the eggs: recipe basics cost points, extra flavour is free.
+// Both recipes start at 100 and lose points for every step or ingredient that differs,
+// optional ones included. The score is out of 10, so any slip means no 10.
+function grader(){
+  const notes = []; let pts = 100;
+  return {notes, lose:(n, why) => { pts -= n; notes.push(why); }, result:() => ({score: Math.max(0, Math.floor(pts/10)), notes})};
+}
 function scorePasta(k){
-  const s = k.sauce, q = s && s.pasta, g = k.garlic, notes = [];
-  let pts = 100;
-  const lose = (n, why) => { pts -= n; notes.push(why); };
+  const s = k.sauce, q = s && s.pasta, g = k.garlic, f = k.butter, {notes, lose, result} = grader();
   if(!s) lose(35, 'Sauce: no tomatoes');
-  else if(s.scorch>8) lose(20, 'Sauce: scorched');
-  else if(s.cook<240) lose(15, 'Sauce: thin and raw tasting');
-  else if(s.cook<360) lose(6, 'Sauce: could have simmered longer');
-  else notes.push('Sauce: thick and glossy');
+  else {
+    if(s.scorch>8) lose(20, 'Sauce: scorched');
+    else if(s.cook<300) lose(15, 'Sauce: thin and raw tasting');
+    else if(s.cook<360) lose(10, 'Sauce: could have simmered longer');
+    else if(s.cook>1100) lose(10, 'Sauce: cooked down too far');
+    else notes.push('Sauce: thick and glossy');
+    if(s.stirs<2) lose(10, 'Sauce: needed stirring');
+    if(s.cans!==1) lose(10, `Recipe: ${s.cans} cans of tomatoes instead of 1`);
+  }
   if(!q) lose(40, 'Pasta: there is none');
   else {
     if(q.cook<420) lose(Math.min(35, 12+(420-q.cook)/15), 'Pasta: crunchy');
+    else if(q.cook<480) lose(10, 'Pasta: a touch too firm');
     else if(q.cook<=640) notes.push('Pasta: al dente');
     else if(q.cook<=780) lose(12, 'Pasta: too soft');
     else lose(28, 'Pasta: mushy');
-    if(q.salt<1.5) lose(10, 'Pasta: the water needed more salt');
-    else if(q.salt>6) lose(12, 'Pasta: the water was far too salty');
-    if(q.clumped) lose(8, 'Pasta: clumped, stir it early');
-    if(q.boxes!==1) lose(5, `Recipe: ${q.boxes} boxes of pasta instead of 1`);
-    if(!q.splash) lose(6, 'Recipe: no splash of pasta water');
+    if(q.salt<2.9) lose(10, 'Pasta: the water needed 1 tbsp of salt');
+    else if(q.salt>3.1) lose(10, 'Pasta: the water was too salty');
+    if(q.cold) lose(10, 'Recipe: the water was not boiling yet');
+    if(q.clumped) lose(10, 'Pasta: clumped, stir it early');
+    if(q.boxes!==1) lose(10, `Recipe: ${q.boxes} boxes of pasta instead of 1`);
+    if(q.extra) lose(10, 'Recipe: something extra went in the pot');
+    if(!q.splash) lose(10, 'Recipe: no splash of pasta water');
   }
   if(!g) lose(18, 'Recipe: no garlic');
   else {
-    if(g.brown<15) lose(10, 'Garlic: raw and sharp'); else if(g.brown>120) lose(20, 'Garlic: burnt and bitter'); else if(g.brown>70) lose(8, 'Garlic: a bit too brown');
-    if(g.n<2 || g.n>4) lose(5, `Recipe: ${g.n} cloves of garlic instead of 3`);
+    if(g.brown<20) lose(10, 'Garlic: raw and sharp'); else if(g.brown>120) lose(20, 'Garlic: burnt and bitter'); else if(g.brown>70) lose(10, 'Garlic: a bit too brown');
+    if(g.n!==3) lose(10, `Recipe: ${g.n} cloves of garlic instead of 3`);
   }
-  if(!k.butter) lose(12, 'Pan: no oil'); else if(!k.butter.oil) lose(6, 'Recipe: butter instead of olive oil');
-  const spice = k.looseSpice, salt = spice.salt||0;
-  const other = Object.entries(spice).filter(([n])=>n!=='salt').reduce((a,[,v])=>a+v,0);
-  if(!salt) lose(8, 'Seasoning: the sauce needed salt'); else if(salt>1.5) lose(20, 'Seasoning: far too salty');
-  if(other>3) lose(18, 'Seasoning: overpowering'); else if(other || Object.keys(k.loose).length) notes.push('Your own twist: nice');
-  return {score: Math.max(0, Math.floor(pts/10)), notes};
+  if(!f) lose(12, 'Pan: no oil');
+  else if(f.butter) lose(10, 'Recipe: butter does not belong here');
+  else if(f.oil!==1) lose(10, 'Recipe: too much oil');
+  const {salt=0, 'chili flakes':chili=0, ...others} = k.looseSpice, {basil, cheese, ...extras} = k.loose;
+  if(!salt) lose(10, 'Seasoning: the sauce needed salt'); else if(salt>1) lose(15, 'Seasoning: too salty');
+  if(!chili) lose(10, 'Recipe: no chili flakes'); else if(chili>0.25) lose(10, 'Seasoning: too much chili');
+  if(!basil) lose(10, 'Recipe: no basil');
+  if(!cheese) lose(10, 'Recipe: no cheese');
+  if(Object.keys(others).length || Object.keys(extras).length) lose(10, 'Recipe: something extra went in the sauce');
+  return result();
 }
 
+// Butter and oil share the pan; "melt" and "brown" are averages of what is in it.
+function addFat(k, kind){
+  const f = k.butter || (k.butter = {melt:0, brown:0, butter:0, oil:0}), n = f.butter + f.oil;
+  f.melt = (f.melt*n + (kind==='oil' ? 1 : 0))/(n+1); f.brown = f.brown*n/(n+1); f[kind]++;
+}
 const butterBurnt = k => k.butter && k.butter.brown>25;
 function smoking(k){ return !!((k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k)); }
 
@@ -123,41 +144,39 @@ function eggLook(e){
 function butterLook(k){
   const b = k.butter;
   if(!b) return '';
-  if(b.oil) return b.brown>25 ? 'The oil is scorched and acrid.' : 'Oil shimmers in the pan.';
+  if(!b.butter) return b.brown>25 ? 'The oil is scorched and acrid.' : 'Oil shimmers in the pan.';
   if(b.brown>25) return 'Butter is black and acrid.';
   if(b.brown>8) return 'Butter has browned and smells nutty.';
   return b.melt<0.2 ? 'A cold lump of butter.' : b.melt<1 ? 'Butter is melting.' : 'Butter is melted and foaming.';
 }
 function sound(k){
-  if(!k.eggs && !k.butter) return k.panT>100 ? 'The empty pan is hot.' : '';
+  if(!k.eggs && !k.butter && !k.sauce) return k.panT>100 ? 'The empty pan is hot.' : '';
   return k.panT<80 ? 'Quiet.' : k.panT<130 ? 'A gentle hiss.' : k.panT<190 ? 'Steady sizzle.' : 'Loud, angry spitting!';
 }
 
-// Out of 10. A 10 needs the recipe followed exactly; extra spices and add-ins are free.
-function scoreEggs(e, fat){
-  const avg = (e.bottom+e.top)/2, notes = [];
-  let pts = 100;
-  const lose = (n, why) => { pts -= n; notes.push(why); };
-  if(e.top<40) lose(Math.min(50, 15+(40-e.top)), 'Doneness: runny raw bits');
-  else if(avg<65) lose(15, 'Doneness: very soft, a bit underdone');
-  else if(avg<=100) notes.push('Doneness: soft, just right');
-  else if(avg<=140) lose(10+Math.round((avg-100)*0.5), 'Doneness: on the firm side');
+function scoreEggs(e, f){
+  const avg = (e.bottom+e.top)/2, {notes, lose, result} = grader();
+  if(e.top<45) lose(Math.min(50, 15+(45-e.top)), 'Doneness: runny raw bits');
+  else if(avg<70) lose(15, 'Doneness: very soft, a bit underdone');
+  else if(avg<=95) notes.push('Doneness: soft, just right');
+  else if(avg<=140) lose(10+Math.round((avg-95)*0.5), 'Doneness: on the firm side');
   else lose(Math.min(50, 30+(avg-140)/3), 'Doneness: rubbery');
-  if(e.brown>20) lose(45, 'Colour: burnt'); else if(e.brown>8) lose(20, 'Colour: browned'); else if(e.brown>2) lose(5, 'Colour: a few brown spots');
-  if(e.n!==3) lose(8, `Recipe: ${e.n} eggs instead of 3`);
+  if(e.brown>20) lose(45, 'Colour: burnt'); else if(e.brown>8) lose(20, 'Colour: browned'); else if(e.brown>0.5) lose(10, 'Colour: brown spots');
+  if(e.n!==3) lose(10, `Recipe: ${e.n} eggs instead of 3`);
   if(!e.whisked) lose(10, 'Texture: streaky, not whisked');
   if(e.shell) lose(15, 'Crunch: eggshell!');
-  if(!fat) lose(20, 'Pan: stuck without butter');
-  else if(fat.brown>25) lose(25, 'Butter: burnt taste');
-  else if(fat.oil) lose(8, 'Recipe: oil instead of butter');
-  else if(!e.greased) lose(5, 'Recipe: butter was not fully melted first');
+  if(!f) lose(20, 'Pan: stuck without butter');
+  else {
+    if(f.brown>25) lose(25, 'Butter: burnt taste');
+    if(f.oil || f.butter!==1) lose(10, 'Recipe: use 1 tbsp of butter, nothing else');
+    else if(!e.greased) lose(10, 'Recipe: butter was not fully melted first');
+  }
   if(e.hot) lose(10, 'Recipe: the heat went to high');
-  if(e.stirs<2) lose(8, 'Recipe: needed more stirring');
-  const salt = e.spice.salt||0;
-  const other = Object.entries(e.spice).filter(([s])=>s!=='salt').reduce((a,[,v])=>a+v,0)/e.n;
-  if(salt/e.n>0.4) lose(Math.min(40, Math.round(salt/e.n*30)), 'Seasoning: far too salty');
-  else if(!salt) lose(10, 'Seasoning: bland, no salt');
-  else if(salt>0.3) lose(6, 'Seasoning: heavy on the salt');
-  if(other>1) lose(20, 'Seasoning: overpowering'); else if(other || Object.keys(e.extras).length) notes.push('Your own twist: nice');
-  return {score: Math.max(0, Math.floor(pts/10)), notes};
+  if(e.stirs<3) lose(10, 'Recipe: needed more stirring');
+  if(!e.milk) lose(10, 'Recipe: no milk');
+  const {salt=0, pepper=0, ...others} = e.spice;
+  if(!salt) lose(10, 'Seasoning: bland, no salt'); else if(salt>1) lose(30, 'Seasoning: far too salty'); else if(salt>0.26) lose(10, 'Seasoning: heavy on the salt');
+  if(!pepper) lose(10, 'Recipe: no pepper'); else if(pepper>0.26) lose(10, 'Seasoning: too peppery');
+  if(Object.keys(others).length || Object.keys(e.extras).length) lose(10, 'Recipe: something extra went in');
+  return result();
 }

@@ -39,3 +39,8 @@ label{display:block;margin:8px 0}
 [hidden]{display:none!important}
 .spot[data-a="go:stove"]{justify-content:center;align-items:flex-start}
 .spot[data-a="go:stove"] span{transform:translateY(-100%)}
+#making{font-weight:bold;background:var(--hi);border:2px solid var(--ink);padding:0 8px}
+.shelf.fridge{background:#eef4f7}.fridge .item{color:var(--ink);border-bottom-color:#b8c6cf}.fridge .item.on,.fridge button.item:hover{background:#cfe2ee}
+span.item.filler:hover{background:none}
+.scores{border:2px solid var(--ink);padding:6px 8px;background:var(--bg)}
+header button,header span{font-size:12px}header button{padding:2px 7px;margin:0}header h1{font-size:18px}
