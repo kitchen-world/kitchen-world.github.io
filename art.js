@@ -63,7 +63,7 @@ const EXTRA_COLOR={tomato:'#e6412c',onion:'#f6eef9',cheese:'#ff9d1e'};
 function scatter(p,amounts,colors,cx,cy,rx,ry,size=1,per=24){
   Object.entries(amounts||{}).forEach(([name,q])=>{
     const rnd=seeded(11+name.length*97+name.charCodeAt(0));
-    for(let i=0;i<Math.min(30,3+q*per);i++){const a=rnd()*6.28,d=Math.sqrt(rnd());p.r(cx+Math.cos(a)*d*rx,cy+Math.sin(a)*d*ry,size,size,colors[name]);}
+    for(let i=0;i<Math.min(34,6+q*per);i++){const a=rnd()*6.28,d=Math.sqrt(rnd());p.r(cx+Math.cos(a)*d*rx,cy+Math.sin(a)*d*ry,size,size,colors[name]);}
   });
 }
 // Scrambled curds: one outlined pile, each curd shaded instead of outlined.
@@ -86,7 +86,7 @@ function eggFood(p,e,cx,cy,rx,ry){
 function clear(c){ const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height); return painter(ctx); }
 function panPicture(c,k){
   const p=clear(c), cx=38;
-  if(k.heat!=='off'){ const n={low:4,med:7,high:10}[k.heat], h={low:4,med:6,high:8}[k.heat];
+  if(k.heat!=='off'){ const n={low:6,med:7,high:8}[k.heat], h={low:4,med:6,high:8}[k.heat];
     p.obj(o=>{for(let i=0;i<n;i++){const x=cx-n*3+i*6+3;taper(o,x,55-h,1,2,h,'#ff7a1a');o.r(x-1,52,2,3,'#ffd23a');}}); }
   p.obj(o=>{o.r(68,23,8,5,'#8f969f');o.r(74,22,20,7,'#7a4e30');});
   p.r(77,23,14,1,'#a8744a');p.r(90,25,2,2,'#3a2416');
@@ -127,11 +127,25 @@ function boardPicture(c,board){
   for(const y of [40,45,50]) p.r(84,y,1,2,'#d8dee4');
 }
 function dishPicture(e){
-  const c=canvas(48,32), p=painter(c.getContext('2d'));
-  p.obj(o=>o.e(24,17,22,13,'#dfe8f5'));
-  p.e(24,16,21,12,'#f4f7fc');p.e(24,17,16,9,'#ffffff');
-  eggFood(p,e,24,16,12,7);
+  const c=canvas(64,44), p=painter(c.getContext('2d'));
+  p.e(38,26,26,17,'#00000022');
+  p.obj(o=>o.e(36,23,26,18,'#dfe8f5'));
+  p.e(36,22,25,17,'#f4f7fc');p.e(36,23,20,13,'#c9d8ee');p.e(36,24,19,12,'#ffffff');
+  for(let i=0;i<20;i++){const a=i*Math.PI/10;p.r(36+Math.cos(a)*22.5,22+Math.sin(a)*15,1,1,'#6f9bd1');}
+  eggFood(p,e,36,22,15,9);
+  p.obj(o=>{o.r(3,8,1,8,'#b8bfc6');o.r(5,8,1,8,'#b8bfc6');o.r(7,8,1,8,'#b8bfc6');o.r(3,15,5,3,'#b8bfc6');o.r(4,18,3,18,'#b8bfc6');});
   return c.toDataURL();
+}
+function sinkPicture(c,k){
+  const p=clear(c);
+  p.obj(o=>o.r(6,24,84,28,'#cfd6dd'));p.r(10,28,76,20,'#8f9aa5');p.r(10,28,76,3,'#6f7a85');
+  p.obj(o=>{o.r(46,6,4,18,'#b8bfc6');o.r(46,4,16,3,'#b8bfc6');o.r(60,7,3,4,'#b8bfc6');o.r(38,19,6,4,'#b8bfc6');});
+  p.obj(o=>{o.e(27,39,14,7,'#4a4d55');o.r(39,37,12,3,'#7a4e30');});p.e(27,38,11,5,'#2b2d33');
+  p.obj(o=>{taper(o,66,36,13,8,9,'#7fb3d5');o.e(66,36,13,4,'#eef4f8');});p.e(66,36,10,2,'#9bb4c4');
+  p.obj(o=>{o.r(52,45,14,2,'#dfe5ea');o.r(66,45,8,3,'#5b3a26');});
+  if(k.wash){ p.r(60,11,3,28,'#7fc8f0');p.r(61,11,1,28,'#d4f0ff');
+    const rnd=seeded(k.wash*31); for(let i=0;i<12;i++) p.obj(o=>o.e(16+rnd()*64,34+rnd()*13,1.2+rnd(),1.2+rnd(),'#ffffff')); }
+  else if(k.dirty) for(const [x,y] of [[20,38],[30,40],[25,36],[62,42],[70,40],[56,45]]) p.r(x,y,3,2,'#a9661f');
 }
 
 // The kitchen set, 240 x 112 pixels.
@@ -184,8 +198,10 @@ function scenePicture(c,k){
   const ctx=c.getContext('2d'), p=painter(ctx);
   ctx.drawImage(backdrop||(backdrop=scenery()),0,0);
   if(k.bowl.eggs) p.r(80,60,16,1,'#ffc62a');
-  const flame={off:0,low:4,med:8,high:12}[k.heat];
+  const flame={off:0,low:6,med:8,high:10}[k.heat];
   if(flame) p.r(176-flame,65,flame*2,2,'#ff6a1a');
+  if(k.dirty&&!k.wash) for(const x of [108,112,119]) p.r(x,70,2,1,'#8a5322');
+  if(k.wash){p.r(121,62,2,8,'#7fc8f0');for(const [x,y] of [[108,68],[113,66],[118,69],[125,68]])p.r(x,y+(k.wash+x)%2,3,3,'#ffffff');}
   p.obj(o=>{o.r(166,59,20,5,'#3f434a');o.r(186,60,11,2,'#6b4a33');});
   const e=k.eggs;
   if(e||k.butter) p.r(168,59,16,2,smoking(k)?'#222':e&&e.brown>8?'#8a5322':e?'#ffd24a':'#ffe27a');

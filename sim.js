@@ -2,7 +2,7 @@
 const ROOM = 20, HEATS = {off:ROOM, low:120, med:170, high:230};
 
 function newKitchen(){
-  return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false};
+  return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false, wash:0, dirty:false};
 }
 function newBowl(){ return {eggs:0, shell:0, milk:false, whisked:false, spice:{}, extras:{}}; }
 
@@ -23,8 +23,11 @@ function stir(k){
   const e = k.eggs; if(!e) return;
   e.bottom = e.top = (e.bottom+e.top)/2; e.sinceStir = 0; e.stirs++;
 }
+function wash(k){ k.wash = 5; k.heat = 'off'; }
+function finishWash(k){ Object.assign(k, {bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false}); }
 // Advance one second.
 function step(k){
+  if(k.wash && !--k.wash) finishWash(k);
   const target = HEATS[k.heat];
   k.panT += (target-k.panT)/(target>k.panT ? 25 : 90);
   if(k.butter){
