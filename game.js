@@ -1,4 +1,4 @@
-let k = newKitchen(), station = null, shelf = null, picked = null, amount = 'pinch', measure = {}, query = '', history = [], recipeAt = 0, tasted = '';
+let k = newKitchen(), station = null, shelf = null, picked = null, amount = 'pinch', measure = {}, query = '', history = [], recipeAt = 0, tasted = '', wiping = false;
 const load = (key, empty) => ({...empty, ...JSON.parse(localStorage.getItem(key) || '{}')});
 const KEYS = {pantry:'w', bowl:'b', board:'e', fridge:'f', oven:'v', stove:'t', sink:'s', spices:'c', cupboard:'p'};
 let settings = load('cooking-settings', {hard:false, labels:true, cleanup:false});
@@ -34,6 +34,7 @@ const timerBox = () => box('TIMER', '<canvas id="lcd" class="lcd" width="128" he
   + `<p><input id="tm" type="number" min="0" max="99" value="${Math.floor(k.timer/60)}" aria-label="minutes"> min <input id="ts" type="number" min="0" max="59" value="${k.timer%60}" aria-label="seconds"> sec ${btn('set','set')}</p>`
   + btn('t:30','+30s') + btn('t:60','+1m') + btn('start', k.running?'pause':'start') + btn('skip','skip ▸▸') + btn('t:0','clear'));
 
+const stowBtn = v => `<p>${btn('stow:'+v, 'put away the '+v)}</p>`;
 const panBox = () => box('PAN', art('pic') + '<div id="live"></div>' + btn('use:butter:pan','add butter') + (k.bowl.extras.flour ? btn('ladle','ladle batter') : btn('pour','pour bowl into pan'))
   + (k.cakes.length ? btn('flip','flip') + btn('lift','stack them') : '')
   + (making('pasta') && k.drained ? btn('tossin','add spaghetti') : '')
@@ -45,7 +46,7 @@ const potBox = () => box('POT', art('potpic') + '<div id="potlive"></div>'
 
 const PANELS = {
   bowl: () => box('MIXING BOWL', art('pic') + `<p>${bowlText()}</p>` + btn('whisk', k.bowl.extras.flour ? 'mix batter' : 'whisk') + (k.bowl.eggs ? btn('shell','fish out shell') : '') + (k.bowl.extras.flour ? btn('ladle','ladle into pan') : btn('pour','pour into pan')) + btn('dump','empty into bin')),
-  stove: () => (k.panOut ? panBox() : '') + (k.potOut ? potBox() : '')
+  stove: () => (k.panOut ? panBox().replace(/<\/div>$/, stowBtn('pan')+'</div>') : '') + (k.potOut ? potBox().replace(/<\/div>$/, stowBtn('pot')+'</div>') : '')
     + (k.panOut || k.potOut ? '' : box('STOVE', '<p>Nothing on the stove.</p>' + btn('go:cupboard','open the cupboard'))) + timerBox(),
   board: () => box('CUTTING BOARD', art('pic') + (k.board.length
       ? k.board.map((it,i)=>`<p>${it.chopped?(it.id==='garlic'?'Sliced ':'Diced '):'Whole '}${it.id} ${it.chopped ? ['bowl','pan','pot'].map(w=>btn(`move:${i}:${w}`,'to '+w)).join('') : btn('dice:'+i, it.id==='garlic'?'slice':'dice')}</p>`).join('') + btn('clear','sweep into bin')
@@ -79,6 +80,7 @@ const settingsBox = () => box('SETTINGS',
   `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
   + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
   + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
+  + `<p><button class="danger" data-a="factory">${wiping ? 'click again to erase everything' : 'factory reset'}</button>${wiping ? btn('keep','cancel') : ''}</p><p class="dim">Erases scores, unlocks and settings in this browser.</p>`
   + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes.</p><div class="keys">'
   + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>'
   + btn('close','close'));
@@ -150,14 +152,14 @@ function drawRecipe(){
   $('recipe').innerHTML = btn('recipe','close ✕') + '<h2>RECIPES</h2><div class="cards">'
     + RECIPES.map((x,i)=>`<button data-a="choose:${i}"${unlocked(x.id) ? (i===recipeAt?' class="on"':'') : ' class="locked" disabled'}><img class="thumb" src="${finished(x.id)}" alt="">${unlocked(x.id) ? x.name : '🔒 '+x.name}</button>`).join('') + '</div>'
     + (unlocked('pasta') ? '' : '<p class="dim">Score 8/10 on scrambled eggs to unlock the other recipes.</p>')
-    + `<h3>${r.name.toUpperCase()}</h3><p class="dim">${r.info}</p>${k.recipe===r.id ? btn('quit','stop this recipe') : btn('begin:'+r.id,'▶ start')}${tracker(r.id)}<h2>YOU NEED</h2><ul class="need">${r.need.map(([i,t])=>`<li><img src="${sprite(i)}" alt="">${t}</li>`).join('')}</ul>`
+    + `<h3>${r.name.toUpperCase()}</h3><p class="dim">${r.info}</p>${k.recipe===r.id ? btn('quit','stop this recipe') : `<button class="start" data-a="begin:${r.id}">start cooking!</button>`}${tracker(r.id)}<h2>YOU NEED</h2><ul class="need">${r.need.map(([i,t])=>`<li><img src="${sprite(i)}" alt="">${t}</li>`).join('')}</ul>`
     + `<h2>METHOD</h2><ol>${r.steps.map(t=>`<li>${t}</li>`).join('')}</ol>`
     + (r.sources.length ? '<h2>BASED ON</h2>' + r.sources.map(([t,u])=>`<p><a href="${u}" target="_blank" rel="noopener">${t}</a></p>`).join('') : '');
 }
 function showRecipe(){ $('recipe').hidden = !$('recipe').hidden; }
 function crack(b){
   b.eggs++; b.whisked = false;
-  if(Math.random()<0.12){ b.shell++; say('Crack! A bit of shell fell in.'); } else say('Crack!');
+  if(Math.random()<0.12){ b.shell++; say(`Crack! A bit of shell fell in. ${b.eggs} in the bowl.`); } else say(`Crack! ${b.eggs} egg${b.eggs===1?'':'s'} in the bowl.`);
 }
 
 const DO = {
@@ -213,10 +215,10 @@ const DO = {
   splash: () => { k.sauce.pasta.splash = true; say('A splash of pasta water. The sauce clings.'); },
   set: () => { const n = Math.min(5999, Math.max(0, Math.round((+$('tm').value||0)*60 + (+$('ts').value||0)))); k.timer = n; k.running = false; say(`Timer set to ${mmss(n)}.`); },
   use: (id, where) => {
-    if(where==='board'){ if(k.board.length>=6) return say('The board is full.'); k.board.push({id, chopped:false}); return say(`A ${id} goes on the board.`); }
+    if(where==='board'){ if(k.board.length>=6) return say('The board is full.'); k.board.push({id, chopped:false}); return say(`A ${id} goes on the board. Now on it: ${id} ×${k.board.filter(x=>x.id===id).length}.`); }
     if(where!=='bowl' && !k[where+'Out']) return say(`Take the ${where} out of the cupboard first.`);
     if(id==='egg' && where==='bowl'){ if(k.bowl.eggs>=12) return say('The bowl is full.'); return crack(k.bowl); }
-    if(id==='egg' && where==='pan' && !k.sauce && !k.garlic){ const keep = k.bowl; k.bowl = newBowl(); crack(k.bowl); addEggsToPan(k); k.bowl = keep; return; }
+    if(id==='egg' && where==='pan' && !k.sauce && !k.garlic){ const keep = k.bowl; k.bowl = newBowl(); crack(k.bowl); addEggsToPan(k); k.bowl = keep; return say(`Egg into the pan. Now in there: egg ×${k.eggs.n}.`); }
     const sizes = MEASURES[id], size = sizes && (measure[id] || Object.keys(sizes)[0]), q = sizes ? sizes[size] : 1;
     if(where==='bowl') k.bowl.portions = null;
     if(id==='milk' && where==='bowl') k.bowl.milk += q;
@@ -279,7 +281,11 @@ const DO = {
     $('card').hidden = false; say(''); },
   close: () => { $('card').hidden = true; shelf = null; },
   undo: () => { if(settings.hard) return; if(!history.length) return say('Nothing to undo.'); k = JSON.parse(history.pop()); $('card').hidden = true; say('Undone.'); },
-  settings: () => { shelf = 'settings'; },
+  settings: () => { shelf = 'settings'; wiping = false; },
+  factory: () => {
+    if(!wiping){ wiping = true; return; }
+    localStorage.removeItem('cooking-scores'); localStorage.removeItem('cooking-settings'); location.reload(); },
+  keep: () => { wiping = false; },
   reset: () => { if(settings.cleanup) return say('Clean up is on: toss any food, then wash up at the sink.'); k = newKitchen(); station = null; shelf = null; tasted = ''; say('Fresh kitchen.'); $('card').hidden = true; },
   recipe: showRecipe
 };

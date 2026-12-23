@@ -56,3 +56,7 @@ header button,header span{font-size:12px}header button{padding:2px 7px;margin:0}
 .spot[data-a="go:spices"]{align-items:flex-start}
 .spot[data-a="go:spices"] span{transform:translateY(-100%)}
 .cards button.locked{color:var(--ink);opacity:.65;filter:grayscale(1);cursor:default}
+button.start{font-weight:bold;border:3px solid #3f9b35;animation:shimmer 1.6s ease-in-out infinite}
+@keyframes shimmer{0%,100%{border-color:#2f7d28;box-shadow:0 0 2px 1px #7fd36b}50%{border-color:#8ee07a;box-shadow:0 0 10px 4px #8ee07a}}
+@media (prefers-reduced-motion:reduce){button.start{animation:none}}
+button.danger{color:#e32400}
