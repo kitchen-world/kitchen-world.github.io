@@ -80,7 +80,7 @@ const settingsBox = () => box('SETTINGS',
   + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
   + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
   + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes.</p><div class="keys">'
-  + Object.keys(KEYS).map(id=>`<label>${id}<input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut"></label>`).join('') + '</div>'
+  + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>'
   + btn('close','close'));
 
 function fill(id, parts){
@@ -143,10 +143,13 @@ function tracker(id){
   const all = scores[id];
   return `<p class="scores">${all.length ? `Best ${Math.max(...all)}/10 · made ${all.length}×<br>Last: ${all.slice(-5).reverse().join(', ')}` : 'No scores yet.'}</p>`;
 }
+// Scrambled eggs come first; an 8/10 on them opens the other recipes.
+const unlocked = id => id==='eggs' || scores.eggs.some(n=>n>=8);
 function drawRecipe(){
   const r = RECIPES[recipeAt];
   $('recipe').innerHTML = btn('recipe','close ✕') + '<h2>RECIPES</h2><div class="cards">'
-    + RECIPES.map((x,i)=>`<button data-a="choose:${i}"${i===recipeAt?' class="on"':''}><img class="thumb" src="${finished(x.id)}" alt="">${x.name}</button>`).join('') + '</div>'
+    + RECIPES.map((x,i)=>`<button data-a="choose:${i}"${unlocked(x.id) ? (i===recipeAt?' class="on"':'') : ' class="locked" disabled'}><img class="thumb" src="${finished(x.id)}" alt="">${unlocked(x.id) ? x.name : '🔒 '+x.name}</button>`).join('') + '</div>'
+    + (unlocked('pasta') ? '' : '<p class="dim">Score 8/10 on scrambled eggs to unlock the other recipes.</p>')
     + `<h3>${r.name.toUpperCase()}</h3><p class="dim">${r.info}</p>${k.recipe===r.id ? btn('quit','stop this recipe') : btn('begin:'+r.id,'▶ start')}${tracker(r.id)}<h2>YOU NEED</h2><ul class="need">${r.need.map(([i,t])=>`<li><img src="${sprite(i)}" alt="">${t}</li>`).join('')}</ul>`
     + `<h2>METHOD</h2><ol>${r.steps.map(t=>`<li>${t}</li>`).join('')}</ol>`
     + (r.sources.length ? '<h2>BASED ON</h2>' + r.sources.map(([t,u])=>`<p><a href="${u}" target="_blank" rel="noopener">${t}</a></p>`).join('') : '');
@@ -166,6 +169,7 @@ const DO = {
   pick: id => { picked = id; say(''); },
   choose: i => { recipeAt = +i; },
   begin: id => {
+    if(!unlocked(id)) return;
     k.recipe = id; tasted = ''; $('recipe').hidden = true;
     // set out only what the dish needs
     k.panOut = true;
@@ -263,12 +267,14 @@ const DO = {
     const notes = result ? result.notes : [k.eggs && eggLook(k.eggs), k.sauce && sauceLook(k.sauce), 'Free cooking: start a recipe to get a score.'].filter(Boolean);
     const picture = dishPicture(k);
     Object.assign(k, {eggs:null, butter:null, sauce:null, garlic:null, loose:{}, looseSpice:{}, cup:false, cakes:[], stack:[], heat:'off', dirty:true});
+    const before = unlocked('pasta');
     if(result){
       scores[id].push(result.score); localStorage.setItem('cooking-scores', JSON.stringify(scores));
       k.recipe = null; history = [];
     }
     $('card').innerHTML = box(r ? r.name.toUpperCase() : 'YOUR DISH', `<img class="dish" src="${picture}" alt="Your plate">`
       + (result ? `<div class="stars">${result.score}/10</div>` : '') + `<ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`
+      + (!before && unlocked('pasta') ? '<p><b>New recipes unlocked!</b></p>' : '')
       + btn('close','back to kitchen') + (result || settings.hard ? '' : btn('undo','↶ undo')));
     $('card').hidden = false; say(''); },
   close: () => { $('card').hidden = true; shelf = null; },
