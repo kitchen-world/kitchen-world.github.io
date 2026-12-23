@@ -1,4 +1,4 @@
-# Cooking Game
+# Kitchen World
 
 A retro browser game for learning to cook.
 

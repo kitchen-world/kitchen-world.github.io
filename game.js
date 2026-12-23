@@ -109,6 +109,7 @@ function live(){
   scenePicture($('scene'), k);
 }
 function render(){
+  const typing = document.activeElement?.id==='search';
   $('panel').innerHTML = station ? PANELS[station]() : '';
   if(station==='bowl') bowlPicture($('pic'), k.bowl);
   if(station==='board') boardPicture($('pic'), k.board);
@@ -121,7 +122,7 @@ function render(){
     const note = $('popmsg') ? $('popmsg').textContent : '';
     $('pop').innerHTML = shelf==='settings' ? settingsBox() : box(shelf.toUpperCase(),
       `${shelves(SHELVES[shelf])}${shelfActions()}<p id="popmsg" role="status">${note}</p>` + btn('close','close') + (settings.hard?'':btn('undo','↶ undo')));
-    if(shelf!=='settings'){ $('search').value = query; search(); $('search').focus({preventScroll:true}); }
+    if(shelf!=='settings'){ $('search').value = query; search(); if(typing) $('search').focus({preventScroll:true}); }
   } else $('pop').innerHTML = '';
   document.querySelectorAll('.spot').forEach(g=>{ g.classList.toggle('on', g.dataset.a==='go:'+station); g.firstChild.hidden = !settings.labels; });
   $('undo').hidden = settings.hard;
@@ -323,11 +324,16 @@ document.addEventListener('keydown', ev => {
     else if(key==='z' && !ev.shiftKey && !(t.tagName==='INPUT' && t.type!=='checkbox' && t.value)){ ev.preventDefault(); act('undo'); }
   }
   else if(!ev.altKey && !ev.repeat && !(t.tagName==='INPUT' && t.type!=='checkbox')){
-    const place = Object.keys(KEYS).find(x=>settings.keys[x]===key);
+    const place = Object.keys(KEYS).find(x=>settings.keys[x]===key), open = shelf || station;
     if(key==='r'){ shelf = null; act('recipe'); }
+    else if(place===open && place){ // the same letter again closes it
+      if(shelf) shelf = null; else station = null; say(''); render(); }
     else if(place){ ev.preventDefault(); $('card').hidden = true; shelf = null; act('go', [place]); }
   }
 });
+// A mouse click shouldn't leave a focus ring behind for the next key press to reveal.
+document.addEventListener('click', ev => { if(ev.detail) ev.target.closest('.spot')?.blur(); });
+$('logo').src = $('favicon').href = sprite('crushed tomatoes');
 setInterval(() => {
   const running = k.running, washing = k.wash;
   if(step(k)==='ding') say('DING! Timer done.');

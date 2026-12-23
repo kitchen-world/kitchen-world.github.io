@@ -229,7 +229,7 @@ function scenery(){
   p.r(118,11,2,28,'#a9643b');p.r(99,24,40,2,'#a9643b');
   p.obj(o=>o.r(94,42,50,3,'#c98a52'));p.obj(o=>o.r(100,36,7,6,'#c65a3a'));p.obj(o=>{o.e(103,32,3,4,'#5fa838');o.e(100,34,2,2,'#5fa838');});
   // clock and hanging tools
-  p.obj(o=>o.e(205,14,7,7,'#fffaf0'));p.r(205,10,1,5,'#222');p.r(205,14,4,1,'#222');
+  p.obj(o=>o.e(205,14,7,7,'#fffaf0'));
   p.obj(o=>o.r(148,20,44,2,'#8c6a4a'));
   p.obj(o=>{o.r(154,23,2,12,'#b8bfc6');o.e(155,37,4,3,'#b8bfc6');o.r(168,23,2,10,'#a9643b');o.r(165,32,8,7,'#c98a52');o.r(182,23,2,9,'#5b3a26');o.e(183,37,6,6,'#444a52');});
   // pantry
@@ -264,6 +264,10 @@ let backdrop;
 function scenePicture(c,k){
   const ctx=c.getContext('2d'), p=painter(ctx);
   ctx.drawImage(backdrop||(backdrop=scenery()),0,0);
+  // wall clock shows the real time
+  const now=new Date(), hand=(turns,len,col)=>{const a=turns*2*Math.PI;
+    for(let i=0;i<=len;i++)p.r(205+Math.round(Math.sin(a)*i),14-Math.round(Math.cos(a)*i),1,1,col);};
+  hand((now.getHours()%12+now.getMinutes()/60)/12,3,'#e32400'); hand(now.getMinutes()/60,5,'#222');
   if(k.bowl.eggs) p.r(80,60,16,1,'#ffc62a');
   p.r(161,64,13,1,'#3a3f46');p.r(179,64,13,1,'#3a3f46');
   if(k.dirty&&!k.wash) for(const x of [108,112,119]) p.r(x,70,2,1,'#8a5322');

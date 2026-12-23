@@ -1,4 +1,4 @@
-# Cooking Game
+# Kitchen World
 
 Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal: learn how to cook for real.
 
@@ -20,5 +20,5 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 - Next steps: Try pancakes; later chicken stir-fry + rice, oven + muffins.
 
 ## Publishing
-- Live at https://jamcoder20.github.io/cooking-game/ (public repo JamCoder20/cooking-game, GitHub Pages from main).
+- Live at https://jamcoder20.github.io/kitchen-world/ (public repo JamCoder20/kitchen-world, GitHub Pages from main).
 - After each round: commit, `git push`, check the site. Keep real names and personal details out of files and commits (git config is set to the username).
