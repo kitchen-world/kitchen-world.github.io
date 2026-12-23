@@ -3,12 +3,18 @@ const AMOUNTS = {'pinch':1/16, '1/4 tsp':1/4, '1 tsp':1, '1 tbsp':3};
 // What each shelf holds, and where each ingredient can go.
 const SHELVES = {
   fridge:['egg','butter','milk','cheese','tomato','basil'],
-  pantry:['oil','pasta','crushed tomatoes','garlic','onion','bread','rice','flour','sugar'],
+  pantry:['oil','pasta','crushed tomatoes','garlic','onion','bread','rice','flour','sugar','baking powder'],
   spices:SPICES
 };
 const COOK = ['pan','pot'], MIX = ['bowl','pan','pot'];
-const USES = {egg:MIX, milk:MIX, cheese:MIX, basil:MIX, butter:COOK, oil:COOK, pasta:COOK, 'crushed tomatoes':COOK,
-  bread:COOK, rice:COOK, flour:COOK, sugar:COOK, tomato:['board'], onion:['board'], garlic:['board']};
+// Ingredients you measure out: cups for flour and milk, spoons for the rest.
+const MEASURES = {
+  flour:{'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1}, milk:{'splash':1/16,'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1},
+  sugar:{'1 tsp':1,'1 tbsp':3}, 'baking powder':{'1 tsp':1,'1 tbsp':3}
+};
+const UNIT = {flour:'cup', milk:'cup', sugar:'tsp', 'baking powder':'tsp'};
+const USES = {egg:MIX, milk:MIX, cheese:MIX, basil:MIX, butter:MIX, oil:COOK, pasta:COOK, 'crushed tomatoes':COOK,
+  bread:COOK, rice:COOK, flour:MIX, sugar:MIX, 'baking powder':MIX, tomato:['board'], onion:['board'], garlic:['board']};
 const RECIPES = [{
   id:'eggs', name:'Scrambled eggs', icon:'egg', info:'1-2 people · about 5 min · easy',
   need:[['egg','3 eggs'],['butter','1 tbsp butter'],['salt','a pinch of salt (up to 1/4 tsp)'],['pepper','a pinch of pepper'],['milk','a splash of milk']],
@@ -32,4 +38,14 @@ const RECIPES = [{
   sources:[['Food Network: simple spaghetti with tomato sauce','https://www.foodnetwork.com/recipes/food-network-kitchen/simple-spaghetti-with-tomato-sauce-3362665'],
     ['Lidia\'s Italy: quick garlic-tomato sauce','https://lidiasitaly.com/recipes/spaghetti-quick-garlic-tomato-sauce-2/'],
     ['Barilla: how to cook pasta','https://www.barilla.com/en-us/help-with/pasta-kitchen-tips/how-to-cook-pasta']]
+},{
+  id:'pancakes', name:'Pancakes', icon:'flour', info:'2 people · about 20 min · easy',
+  need:[['flour','1 cup flour'],['sugar','1 tbsp sugar'],['baking powder','2 tsp baking powder'],['salt','1/4 tsp salt'],
+    ['milk','3/4 cup milk (1/2 + 1/4)'],['egg','1 egg'],['butter','2 tbsp butter, melted into the batter, plus 1 for the pan']],
+  steps:['Measure the flour, sugar, baking powder and salt into the bowl.','Add the milk, egg and 2 tbsp butter.',
+    'Mix once, until just combined. A few lumps are good.','Put butter in the pan on low or medium.',
+    'Ladle batter into the pan. It holds three at a time.',
+    'Flip when bubbles pop and the edges look dry, usually after 1 to 2 minutes.',
+    'Cook the second side 1 to 2 minutes, stack them, and do the rest.','Plate all six.'],
+  sources:[['Love and Lemons: fluffy homemade pancakes (scaled down)','https://www.loveandlemons.com/pancakes/']]
 }];

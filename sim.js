@@ -4,18 +4,18 @@ const ROOM = 20, HEATS = {off:ROOM, low:120, med:170, high:230};
 function newKitchen(){
   return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false, wash:0, dirty:false,
     pot:null, potHeat:'off', garlic:null, sauce:null, drained:null, cup:false,
-    recipe:null, panOut:true, potOut:true, potStuff:{}, potSpice:{}};
+    recipe:null, panOut:true, potOut:true, potStuff:{}, potSpice:{}, cakes:[], stack:[]};
 }
-function newBowl(){ return {eggs:0, shell:0, milk:false, whisked:false, spice:{}, extras:{}}; }
+function newBowl(){ return {eggs:0, shell:0, milk:0, mixed:0, portions:null, whisked:false, spice:{}, extras:{}}; }
 
 function addEggsToPan(k){
   const b = k.bowl;
-  if(!k.eggs) k.eggs = {n:0, bottom:0, top:0, brown:0, sinceStir:0, shell:0, milk:false, whisked:b.whisked, spice:k.looseSpice, extras:k.loose, stirs:0, hot:false,
+  if(!k.eggs) k.eggs = {n:0, bottom:0, top:0, brown:0, sinceStir:0, shell:0, milk:0, whisked:b.whisked, spice:k.looseSpice, extras:k.loose, stirs:0, hot:false,
     greased:!!(k.butter && k.butter.melt>=1)};
   k.loose = {}; k.looseSpice = {};
   const e = k.eggs, total = e.n + b.eggs;
   e.bottom = e.bottom*e.n/total; e.top = e.top*e.n/total;
-  e.n = total; e.shell += b.shell; e.milk = e.milk||b.milk; e.whisked = e.whisked&&b.whisked;
+  e.n = total; e.shell += b.shell; e.milk += b.milk; e.whisked = e.whisked&&b.whisked;
   for(const s in b.spice) e.spice[s] = (e.spice[s]||0) + b.spice[s];
   for(const x in b.extras) e.extras[x] = (e.extras[x]||0) + b.extras[x];
   k.panT -= (k.panT-ROOM)*0.15;   // cold eggs cool the pan
@@ -26,7 +26,7 @@ function stir(k){
   e.bottom = e.top = (e.bottom+e.top)/2; e.sinceStir = 0; e.stirs++;
 }
 function wash(k){ k.wash = 5; k.heat = 'off'; k.potHeat = 'off'; }
-function finishWash(k){ Object.assign(k, {bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, drained:null, cup:false, potStuff:{}, potSpice:{}}); }
+function finishWash(k){ Object.assign(k, {bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, drained:null, cup:false, potStuff:{}, potSpice:{}, cakes:[], stack:[]}); }
 // Advance one second.
 function step(k){
   if(k.wash && !--k.wash) finishWash(k);
@@ -36,7 +36,7 @@ function step(k){
     if(!k.butter.butter) k.butter.melt = 1;
     if(k.panT>40) k.butter.melt = Math.min(1, k.butter.melt + (k.panT-40)/1500);
     const limit = k.butter.butter ? 160 : 200;
-    if(!k.eggs && !k.sauce && k.panT>limit) k.butter.brown += (k.panT-limit)/60;
+    if(!k.eggs && !k.sauce && !k.cakes.length && k.panT>limit) k.butter.brown += (k.panT-limit)/60;
   }
   const e = k.eggs;
   if(e){
@@ -47,6 +47,9 @@ function step(k){
     if(e.bottom>70 && k.panT>150 && (e.sinceStir>15 || k.panT>200 || e.bottom>140))
       e.brown += (k.panT-150)*0.004*dry;
   }
+  // pancakes: each side browns on its own; the middle needs time too
+  const sear = Math.max(0, k.panT-80)/90;
+  for(const c of k.cakes){ c[c.flips%2 ? 'b' : 'a'] += sear; c.inside += Math.min(1, sear); if(k.heat==='high') c.hot = true; }
   stepPasta(k);
   if(k.running){ k.timer--; if(k.timer<=0){ k.timer=0; k.running=false; return 'ding'; } }
 }
@@ -129,7 +132,7 @@ function addFat(k, kind){
   f.melt = (f.melt*n + (kind==='oil' ? 1 : 0))/(n+1); f.brown = f.brown*n/(n+1); f[kind]++;
 }
 const butterBurnt = k => k.butter && k.butter.brown>25;
-function smoking(k){ return !!((k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k)); }
+function smoking(k){ return !!(k.cakes.some(c=>Math.max(c.a,c.b)>200) || (k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k)); }
 
 function eggLook(e){
   const avg = (e.bottom+e.top)/2;
@@ -150,7 +153,7 @@ function butterLook(k){
   return b.melt<0.2 ? 'A cold lump of butter.' : b.melt<1 ? 'Butter is melting.' : 'Butter is melted and foaming.';
 }
 function sound(k){
-  if(!k.eggs && !k.butter && !k.sauce) return k.panT>100 ? 'The empty pan is hot.' : '';
+  if(!k.eggs && !k.butter && !k.sauce && !k.cakes.length) return k.panT>100 ? 'The empty pan is hot.' : '';
   return k.panT<80 ? 'Quiet.' : k.panT<130 ? 'A gentle hiss.' : k.panT<190 ? 'Steady sizzle.' : 'Loud, angry spitting!';
 }
 
@@ -173,10 +176,49 @@ function scoreEggs(e, f){
   }
   if(e.hot) lose(10, 'Recipe: the heat went to high');
   if(e.stirs<3) lose(10, 'Recipe: needed more stirring');
-  if(!e.milk) lose(10, 'Recipe: no milk');
+  if(!e.milk) lose(10, 'Recipe: no milk'); else if(e.milk>0.25) lose(10, 'Recipe: only a splash of milk');
   const {salt=0, pepper=0, ...others} = e.spice;
   if(!salt) lose(10, 'Seasoning: bland, no salt'); else if(salt>1) lose(30, 'Seasoning: far too salty'); else if(salt>0.26) lose(10, 'Seasoning: heavy on the salt');
   if(!pepper) lose(10, 'Recipe: no pepper'); else if(pepper>0.26) lose(10, 'Seasoning: too peppery');
   if(Object.keys(others).length || Object.keys(e.extras).length) lose(10, 'Recipe: something extra went in');
+  return result();
+}
+
+// One ladle of batter, carrying what was in the bowl so the score can check it.
+function ladle(k){
+  const b = k.bowl, x = b.extras;
+  if(b.portions===null) b.portions = Math.max(1, Math.round(((x.flour||0)*0.7 + b.milk + b.eggs*0.2 + (x.butter||0)*0.06)*3.5));
+  k.cakes.push({a:0, b:0, inside:0, flips:0, hot:false, greased:!!k.butter,
+    batter:{extras:{...x}, spice:{...b.spice}, milk:b.milk, eggs:b.eggs, mixed:b.mixed, shell:b.shell}});
+  k.panT -= (k.panT-ROOM)*0.08;
+  if(--b.portions<=0) k.bowl = newBowl();
+}
+const cakeColor = v => v<60 ? '#f7e3ae' : v<90 ? '#efd089' : v<=150 ? '#d9953f' : v<=200 ? '#9a5a24' : '#3a2012';
+function cakeLook(c){
+  const down = c.flips%2 ? c.b : c.a;
+  if(down>200) return 'is burning!';
+  if(c.flips%2) return down<90 ? 'was flipped; the second side is still cooking.' : c.inside<170 ? 'is browned but feels soft in the middle.' : down<=150 ? 'is puffed and springs back.' : 'is getting dark.';
+  return down<50 ? 'is wet batter.' : down<90 ? 'has a few bubbles forming.' : down<=150 ? 'has popping bubbles and dry, set edges.' : 'smells very dark underneath.';
+}
+function scorePancakes(k){
+  const all = [...k.stack, ...k.cakes], {notes, lose, result} = grader();
+  if(!all.length){ lose(100, 'No pancakes'); return result(); }
+  const {extras:x, spice, milk, eggs, mixed, shell} = all[0].batter;
+  const want = (have, need, note) => { if(Math.abs((have||0)-need)>0.01) lose(10, `Recipe: ${note}`); };
+  want(x.flour, 1, '1 cup of flour'); want(x.sugar, 3, '1 tbsp of sugar'); want(x['baking powder'], 2, '2 tsp of baking powder');
+  want(spice.salt, 0.25, '1/4 tsp of salt'); want(milk, 0.75, '3/4 cup of milk'); want(eggs, 1, '1 egg'); want(x.butter, 2, '2 tbsp of melted butter');
+  const listed = ['flour','sugar','baking powder','butter'];
+  if(Object.keys(x).some(n=>!listed.includes(n)) || Object.keys(spice).some(n=>n!=='salt')) lose(10, 'Recipe: something extra in the batter');
+  if(!mixed) lose(10, 'Batter: not mixed'); else if(mixed>1) lose(10, 'Batter: overmixed, so the pancakes are tough');
+  if(shell) lose(15, 'Crunch: eggshell!');
+  if(all.some(c=>!c.greased)) lose(10, 'Pan: not buttered, so they stuck');
+  if(all.some(c=>c.hot)) lose(10, 'Recipe: the heat went to high');
+  if(all.length<6) lose(10, `Recipe: only ${all.length} of 6 pancakes`);
+  if(all.some(c=>c.inside<170)) lose(20, 'Doneness: raw in the middle');
+  if(all.some(c=>Math.max(c.a,c.b)>200)) lose(25, 'Colour: burnt');
+  else if(all.some(c=>Math.max(c.a,c.b)>150)) lose(10, 'Colour: too dark');
+  if(all.some(c=>Math.min(c.a,c.b)<90)) lose(10, 'Colour: a side is still pale');
+  if(all.some(c=>c.flips!==1)) lose(10, 'Recipe: flip each pancake exactly once');
+  if(!notes.length) notes.push('Golden, fluffy and cooked through');
   return result();
 }
