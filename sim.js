@@ -18,6 +18,7 @@ function addEggsToPan(k){
   e.n = total; e.shell += b.shell; e.milk += b.milk; e.whisked = e.whisked&&b.whisked;
   for(const s in b.spice) e.spice[s] = (e.spice[s]||0) + b.spice[s];
   for(const x in b.extras) e.extras[x] = (e.extras[x]||0) + b.extras[x];
+  if(e.extras.milk){ e.milk += e.extras.milk; delete e.extras.milk; }   // milk that was already in the pan
   k.panT -= (k.panT-ROOM)*0.15;   // cold eggs cool the pan
   k.bowl = newBowl();
 }
@@ -82,6 +83,7 @@ function grader(){
   const notes = []; let pts = 100;
   return {notes, lose:(n, why) => { pts -= n; notes.push(why); }, result:() => ({score: Math.max(0, Math.floor(pts/10)), notes})};
 }
+const tooMuchButter = tbsp => tbsp>4;
 function scorePasta(k){
   const s = k.sauce, q = s && s.pasta, g = k.garlic, f = k.butter, {notes, lose, result} = grader();
   if(!s) lose(35, 'Sauce: no tomatoes');
@@ -115,9 +117,10 @@ function scorePasta(k){
     if(g.n!==3) lose(10, `Recipe: ${g.n} cloves of garlic instead of 3`);
   }
   if(!f) lose(12, 'Pan: no oil');
-  else if(f.butter) lose(10, 'Recipe: butter does not belong here');
+  else if(!f.oil) lose(10, 'Recipe: no olive oil');
   else if(f.oil!==1) lose(10, 'Recipe: too much oil');
-  const {salt=0, 'chili flakes':chili=0, ...others} = k.looseSpice, {basil, cheese, ...extras} = k.loose;
+  if(tooMuchButter((f ? f.butter : 0) + (k.loose.butter||0))) lose(10, 'Recipe: more than 4 tbsp of butter');
+  const {salt=0, 'chili flakes':chili=0, ...others} = k.looseSpice, {basil, cheese, butter, ...extras} = k.loose;
   if(!salt) lose(10, 'Seasoning: the sauce needed salt'); else if(salt>1) lose(15, 'Seasoning: too salty');
   if(!chili) lose(10, 'Recipe: no chili flakes'); else if(chili>0.25) lose(10, 'Seasoning: too much chili');
   if(!basil) lose(10, 'Recipe: no basil');
@@ -171,16 +174,17 @@ function scoreEggs(e, f){
   if(!f) lose(20, 'Pan: stuck without butter');
   else {
     if(f.brown>25) lose(25, 'Butter: burnt taste');
-    if(f.oil || f.butter!==1) lose(10, 'Recipe: use 1 tbsp of butter, nothing else');
+    if(f.oil || !f.butter) lose(10, 'Recipe: use butter, not oil');
     else if(!e.greased) lose(10, 'Recipe: butter was not fully melted first');
   }
+  if(tooMuchButter((f ? f.butter : 0) + (e.extras.butter||0))) lose(10, 'Recipe: more than 4 tbsp of butter');
   if(e.hot) lose(10, 'Recipe: the heat went to high');
   if(e.stirs<3) lose(10, 'Recipe: needed more stirring');
   if(!e.milk) lose(10, 'Recipe: no milk'); else if(e.milk>0.25) lose(10, 'Recipe: only a splash of milk');
   const {salt=0, pepper=0, ...others} = e.spice;
   if(!salt) lose(10, 'Seasoning: bland, no salt'); else if(salt>1) lose(30, 'Seasoning: far too salty'); else if(salt>0.26) lose(10, 'Seasoning: heavy on the salt');
   if(!pepper) lose(10, 'Recipe: no pepper'); else if(pepper>0.26) lose(10, 'Seasoning: too peppery');
-  if(Object.keys(others).length || Object.keys(e.extras).length) lose(10, 'Recipe: something extra went in');
+  if(Object.keys(others).length || Object.keys(e.extras).some(n=>n!=='butter')) lose(10, 'Recipe: something extra went in');
   return result();
 }
 
@@ -206,7 +210,7 @@ function scorePancakes(k){
   const {extras:x, spice, milk, eggs, mixed, shell} = all[0].batter;
   const want = (have, need, note) => { if(Math.abs((have||0)-need)>0.01) lose(10, `Recipe: ${note}`); };
   want(x.flour, 1, '1 cup of flour'); want(x.sugar, 3, '1 tbsp of sugar'); want(x['baking powder'], 2, '2 tsp of baking powder');
-  want(spice.salt, 0.25, '1/4 tsp of salt'); want(milk, 0.75, '3/4 cup of milk'); want(eggs, 1, '1 egg'); want(x.butter, 2, '2 tbsp of melted butter');
+  want(spice.salt, 0.25, '1/4 tsp of salt'); want(milk, 0.75, '3/4 cup of milk'); want(eggs, 1, '1 egg'); if((x.butter||0)<2) lose(10, 'Recipe: 2 tbsp of melted butter'); else if(tooMuchButter(x.butter)) lose(10, 'Recipe: more than 4 tbsp of butter');
   const listed = ['flour','sugar','baking powder','butter'];
   if(Object.keys(x).some(n=>!listed.includes(n)) || Object.keys(spice).some(n=>n!=='salt')) lose(10, 'Recipe: something extra in the batter');
   if(!mixed) lose(10, 'Batter: not mixed'); else if(mixed>1) lose(10, 'Batter: overmixed, so the pancakes are tough');

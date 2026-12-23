@@ -74,13 +74,23 @@ function chips(p,g,cx,cy,rx,ry){
   const rnd=seeded(5),col=g.brown<15?'#f8f0d8':g.brown<=70?'#efc86a':g.brown<=120?'#b0702a':'#3a2010';
   for(let i=0;i<g.n*4;i++){const a=rnd()*6.28,d=Math.sqrt(rnd());p.r(cx+Math.cos(a)*d*rx,cy+Math.sin(a)*d*ry,3,2,col);}
 }
+// Milk pools and bread lies in slices; everything else is left to be scattered as bits.
+function pooled(p,amounts,cx,cy,rx,ry){
+  const {milk, bread, ...bits} = amounts||{};
+  if(milk){ const w=rx*(.6+Math.min(1,milk)*.3), h=ry*(.6+Math.min(1,milk)*.25);
+    p.e(cx,cy+1,w,h,'#c9d3dc');p.e(cx,cy,w,h,'#f7f9fb');p.e(cx-w*.6,cy+h*.5,w*.3,h*.3,'#f7f9fb');p.r(cx-w*.5,cy-h*.45,w*.45,1,'#ffffff'); }
+  for(let i=0;i<Math.min(bread||0,3);i++){ const n=Math.min(bread,3), x=cx+(i-(n-1)/2)*rx*.55, s=rx/26;
+    p.obj(o=>{o.e(x,cy-4*s,8*s,4*s,'#c98a3e');o.r(x-7*s,cy-4*s,14*s,10*s,'#c98a3e');});
+    p.e(x,cy-4*s,6*s,2.5*s,'#f4d9a0');p.r(x-5*s,cy-3*s,10*s,7*s,'#f4d9a0'); }
+  return bits;
+}
 function pastaDish(p,k,cx,cy,rx,ry){
   const s=k.sauce;
   if(s) p.e(cx,cy,rx,ry,s.scorch>8?'#6b1f16':s.cook<240?'#ef5a3c':s.cook<1300?'#c93822':'#93281a');
   if(s&&s.pasta) strands(p,cx,cy,rx-3,ry-2,28+s.pasta.boxes*6);
   if(s&&!s.pasta) scatter(p,{x:.6},{x:'#ff8a5c'},cx,cy,rx*.8,ry*.8,2,12);
   if(k.garlic) chips(p,k.garlic,cx,cy,rx*.7,ry*.7);
-  scatter(p,k.loose,EXTRA_COLOR,cx,cy,rx*.7,ry*.7,2,8);
+  scatter(p,pooled(p,k.loose,cx,cy,rx,ry),EXTRA_COLOR,cx,cy,rx*.7,ry*.7,2,8);
   scatter(p,k.looseSpice,{...SPICE_COLOR,salt:'#ffffff'},cx,cy,rx*.8,ry*.8);
 }
 // A few seeded dots of each seasoning or add-in, scattered inside an oval.
@@ -103,7 +113,7 @@ function eggFood(p,e,cx,cy,rx,ry){
   const area=[cx,cy,rx*size*.7,ry*size*.7];
   if(!e.whisked) for(let i=0;i<e.n;i++) p.e(cx+(rnd()-.5)*rx,cy+(rnd()-.5)*ry,cr*.6,cr*.35,'#fffbee');
   if(e.brown>2) scatter(p,{b:Math.min(1,e.brown/20)},{b:'#8a5322'},...area,1,20);
-  scatter(p,e.extras,EXTRA_COLOR,...area,rx>16?2:1,10);
+  scatter(p,pooled(p,e.extras,cx,cy,rx,ry),EXTRA_COLOR,...area,rx>16?2:1,10);
   scatter(p,e.spice,{...SPICE_COLOR,salt:'#ffffff'},...area);
   if(e.shell) p.r(cx+2,cy-1,2,2,'#ffffff');
 }

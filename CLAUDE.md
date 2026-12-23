@@ -22,3 +22,6 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 ## Publishing
 - Live at https://kitchen-world.github.io (public repo kitchen-world/kitchen-world.github.io, GitHub Pages from main).
 - After each round: commit, `git push`, check the site. Keep real names and personal details out of files and commits (git config is set to the username).
+
+## Audio (local only until the user confirms, then commit + push)
+`sounds.js` plays the files in `sfx/` (score jingle is code); action-to-sound mapping is `soundFor`/`soundscape` in `game.js`; players have two 0-10 sliders in Settings: effects (6 = as balanced) and music (`sfx/music.mp3`, looped by an Audio element). `volumes.js` holds the user's locked per-sound levels: never reset or rescale them. The Sound Lab was removed at the user's request. No sound yet: pancake flip, unlock. Sounds need a web server: `python3 -m http.server 8766 --bind 127.0.0.1`.
