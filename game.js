@@ -22,7 +22,9 @@ const frac = v => { let n = Math.round(v*16), d = 16; const w = Math.floor(n/d);
   return n ? `${w ? w+' ' : ''}${n}/${d}` : `${w}`; };
 const list = o => Object.entries(o).map(([n,v])=> UNIT[n] ? `${n} ${frac(v)} ${UNIT[n]}` : `${n} ×${v}`).join(', ');
 const seasoning = sp => Object.entries(sp).map(([s,v])=>`${s} ${frac(v)} tsp`).join(', ');
-const addTo = (o, id, n=1) => o[id] = (o[id]||0) + n;
+// What went into the pan, oldest first, so it can be drawn in that order.
+const lay = id => k.panOrder = [...(k.panOrder||[]).filter(x=>x!==id), id];
+const addTo = (o, id, n=1) => { const v = (o[id]||0) + n; delete o[id]; if(o===k.loose) lay(id); return o[id] = v; };
 const any = o => Object.keys(o).length > 0;
 const panFull = () => !!(k.eggs || k.butter || k.sauce || k.garlic || k.noodles || any(k.loose) || any(k.looseSpice) || k.cakes.length);
 const potFull = () => !!(k.pot || any(k.potStuff) || any(k.potSpice));
@@ -89,7 +91,8 @@ function shelfActions(){
 }
 const volumeName = v => v || 'mute';
 const settingsBox = () => box('SETTINGS',
-  `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
+  `<button class="x" data-a="close">close ✕</button>`
+  + `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
   + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
   + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
   + `<label>Sound effects <input type="range" min="0" max="10" step="1" value="${settings.sfx}" data-vol> <b id="vol">${volumeName(settings.sfx)}</b></label>`
@@ -97,9 +100,8 @@ const settingsBox = () => box('SETTINGS',
   + `<p><button data-a="tutorial">replay tutorial</button></p>`
   + (CHANGELOG ? `<p><a href="${CHANGELOG}" target="_blank" rel="noopener">changelog ↗</a></p>` : '')
   + `<p><button class="danger" data-a="factory">${wiping ? 'click again to erase everything' : 'factory reset'}</button>${wiping ? btn('keep','cancel') : ''}</p><p class="dim">Erases scores, unlocks and settings in this browser.</p>`
-  + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes, N resets.</p><div class="keys">'
-  + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>'
-  + btn('close','close'));
+  + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes, N resets, = plays or pauses music.</p><div class="keys">'
+  + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>');
 
 function fill(id, parts){
   const html = parts.filter(Boolean).map(p=>`<p>${p}</p>`).join('');
@@ -270,7 +272,7 @@ const DO = {
   save: () => { k.cup = true; say('You scoop out a cup of cloudy pasta water.'); },
   emptypot: () => { k.pot = null; k.potStuff = {}; k.potSpice = {}; k.drained = null; k.potHeat = 'off'; tasted = ''; say('Pot emptied.'); },
   tossin: () => { if(!k.drained) return; if(!k.panOut) return say('Take the pan out of the cupboard first.');
-    if(!k.sauce){ if(k.noodles) k.noodles.boxes += k.drained.boxes; else k.noodles = k.drained; k.drained = null; return say('Spaghetti into the pan.'); }
+    if(!k.sauce){ lay('noodles'); if(k.noodles) k.noodles.boxes += k.drained.boxes; else k.noodles = k.drained; k.drained = null; return say('Spaghetti into the pan.'); }
     if(k.sauce.pasta) k.sauce.pasta.boxes += k.drained.boxes; else k.sauce.pasta = {...k.drained, splash:false};
     k.drained = null; say('Spaghetti into the sauce. Toss!'); },
   splash: () => { k.sauce.pasta.splash = true; say('A splash of pasta water. The sauce clings.'); },
@@ -297,7 +299,7 @@ const DO = {
   move: (i, where) => {
     if(where!=='bowl' && !k[where+'Out']) return say(`Take the ${where} out of the cupboard first.`);
     const [it] = k.board.splice(+i,1);
-    if(it.id==='garlic' && where==='pan' && !k.eggs){ k.garlic = k.garlic || {n:0, brown:0}; k.garlic.n++; } else addTo(heap(where), it.id);
+    if(it.id==='garlic' && where==='pan' && !k.eggs){ k.garlic = k.garlic || {n:0, brown:0}; k.garlic.n++; lay('garlic'); } else addTo(heap(where), it.id);
     say(`${it.id} into the ${where}.`); },
   clear: () => { k.board = []; say('Board cleared.'); },
   whisk: () => { if(k.bowl.extras.flour){ k.bowl.mixed++; return say(k.bowl.mixed>1 ? 'You keep beating it. The batter turns stretchy.' : 'Stirred until just combined.'); }
@@ -431,7 +433,7 @@ document.addEventListener('input', ev => {
   if(ev.target.id==='search'){ query = ev.target.value; search(); }
   const id = ev.target.dataset.key; if(!id) return;
   const key = ev.target.value.slice(-1).toLowerCase(), old = settings.keys[id];
-  if(key.trim() && key!=='r' && key!=='n'){
+  if(key.trim() && key!=='r' && key!=='n' && key!=='='){
     const other = Object.keys(KEYS).find(x=>x!==id && settings.keys[x]===key);
     if(other) settings.keys[other] = old;   // swap, so no two share a key
     settings.keys[id] = key; localStorage.setItem('cooking-settings', JSON.stringify(settings));
@@ -458,6 +460,7 @@ document.addEventListener('keydown', ev => {
   else if(!ev.altKey && !ev.repeat && !(t.tagName==='INPUT' && !['checkbox','range'].includes(t.type))){
     const place = Object.keys(KEYS).find(x=>settings.keys[x]===key), open = shelf || station;
     if(key==='r'){ shelf = null; act('recipe'); }
+    else if(key==='='){ ev.preventDefault(); act('musicplay'); }
     else if(key==='n'){ ev.preventDefault(); act('askreset'); }
     else if(place===open && place){ // the same letter again closes it
       SFX.play(drawer(shelf) ? 'drawer' : 'button'); if(shelf) shelf = null; else station = null; say(''); render(); }
@@ -469,7 +472,7 @@ document.addEventListener('click', ev => { if(ev.detail) ev.target.closest('butt
 const applyVolume = () => SFX.master((settings.sfx/6)**2);   // 6 is the level the sounds were balanced at
 applyVolume();
 // Background music loops on its own player. Browsers only let it start after a click or key press.
-const TRACKS = ['music','jazz1','jazz2'], LEVELS = [1,0.55,0.53];
+const TRACKS = ['music','jazz1','french','jazz2'], LEVELS = [1,0.55,1,0.53];
 let track = 0, paused = false;
 const music = new Audio(`sfx/${TRACKS[0]}.mp3`);
 music.addEventListener('ended', () => playTrack(track+1));
@@ -481,7 +484,7 @@ function musicLevel(){
   music.volume = (settings.music/10)**2 * 0.65 * duck * LEVELS[track];
 }
 function playMusic(ev){
-  if(ev?.target.closest?.('#player')) return;   // the player buttons decide for themselves
+  if(ev?.key==='=' || ev?.target.closest?.('#player')) return;   // the player controls decide for themselves
   if(!paused && music.paused && settings.music) music.play().catch(()=>{}); }
 addEventListener('pointerdown', playMusic, true); addEventListener('keydown', playMusic, true);
 musicLevel();

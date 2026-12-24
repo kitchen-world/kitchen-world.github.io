@@ -1,5 +1,12 @@
 # Kitchen World changelog
 
+## 1.5.0 (2026-12-23)
+- Rice and dry spaghetti look like real food in the pan and pot.
+- The = key plays or pauses the music.
+- Settings closes from a button in the corner.
+- Food in the pan stacks in the order you add it.
+- A French song joins the music.
+
 ## 1.4.0 (2026-12-23)
 - Music player at the top (previous, play/pause, next) and two jazz songs.
 - The Reset Kitchen button asks before resetting, and a reset cuts off all sound effects.
