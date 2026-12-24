@@ -78,3 +78,6 @@ button.plate{background:#ffd54a;font-weight:bold}
 button.plate:hover{background:#ffc21f}
 #player{display:flex;gap:4px}#player svg{width:12px;height:10px;fill:currentColor;display:block;margin:2px 0}
 #player .off,#player.playing .on{display:none}#player.playing .off{display:block}
+.settings>h2:first-child{text-decoration:underline;text-underline-offset:4px}
+.settings>h2:not(:first-child){margin-top:18px}.settings>h2.other:not(:first-child){margin-top:28px}
+.settings h2+p.dim{margin-top:2px}

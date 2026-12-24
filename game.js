@@ -102,17 +102,19 @@ function shelfActions(){
 const volumeName = v => v || 'mute';
 const settingsBox = () => box('SETTINGS',
   `<button class="x" data-a="close">close ✕</button>`
-  + `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
-  + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
-  + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
+  + '<h2>AUDIO</h2>'
   + `<label>Sound effects <input type="range" min="0" max="10" step="1" value="${settings.sfx}" data-vol> <b id="vol">${volumeName(settings.sfx)}</b></label>`
   + `<label>Music <input type="range" min="0" max="10" step="1" value="${settings.music}" data-music> <b id="musicvol">${volumeName(settings.music)}</b></label>`
   + '<h2>SET LIST</h2>' + SONGS.map(s=>`<label><input type="checkbox" data-song="${s.file}"${settings.songs[s.file]?' checked':''}> ${s.name}</label>`).join('')
-  + `<p><button data-a="tutorial">replay tutorial</button></p>`
   + (CHANGELOG ? `<p><a href="${CHANGELOG}" target="_blank" rel="noopener">changelog ↗</a></p>` : '')
-  + `<p><button class="danger" data-a="factory">${wiping ? 'click again to erase everything' : 'factory reset'}</button>${wiping ? btn('keep','cancel') : ''}</p><p class="dim">Erases scores, unlocks and settings in this browser.</p>`
   + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes, N resets, = plays or pauses music.</p><div class="keys">'
-  + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>');
+  + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>'
+  + '<h2 class="other">OTHER</h2>'
+  + `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
+  + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
+  + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
+  + `<p><button data-a="tutorial">replay tutorial</button></p>`
+  + `<p><button class="danger" data-a="factory">${wiping ? 'click again to erase everything' : 'factory reset'}</button>${wiping ? btn('keep','cancel') : ''}</p><p class="dim">Erases scores, unlocks and settings in this browser.</p>`).replace('class="box"','class="box settings"');
 
 function fill(id, parts){
   const html = parts.filter(Boolean).map(p=>`<p>${p}</p>`).join('');

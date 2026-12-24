@@ -1,5 +1,9 @@
 # Kitchen World changelog
 
+## 1.6.1 (2026-12-23)
+- Settings is grouped into audio, shortcuts and other.
+- Removed a stray line on the fridge.
+
 ## 1.6.0 (2026-12-23)
 - New recipe: classic beef chili, with a meat thermometer. Score 8/10 on spaghetti to unlock it.
 - Pick which songs are on the set list in Settings.
