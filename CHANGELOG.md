@@ -1,5 +1,10 @@
 # Kitchen World changelog
 
+## 1.6.0 (2026-12-23)
+- New recipe: classic beef chili, with a meat thermometer. Score 8/10 on spaghetti to unlock it.
+- Pick which songs are on the set list in Settings.
+- The recipes tab shows just the dishes until you start one.
+
 ## 1.5.0 (2026-12-23)
 - Rice and dry spaghetti look like real food in the pan and pot.
 - The = key plays or pauses the music.

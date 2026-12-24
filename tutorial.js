@@ -6,7 +6,7 @@ const startTutorial = (() => {
   const recipes = () => { recipeAt = 0; $('recipe').hidden = false; };
   // Each step sets up the screen, rings one thing and explains it.
   const STEPS = [
-    {show:recipes, ring:'#recipe h2', title:'RECIPES', text:() => `This is the recipe book. Press ${key('r')} to open or close it any time. Press <b>start cooking!</b> on a dish to unlock its steps and get a score out of 10. Score 8 or more on scrambled eggs to unlock the other dishes.`},
+    {show:recipes, ring:'#recipe h2', title:'RECIPES', text:() => `This is the recipe book. Press ${key('r')} to open or close it any time. Click a dish, then <b>start cooking!</b> to see its ingredients and steps and get a score out of 10. Score 8 or more on scrambled eggs to unlock spaghetti and pancakes, then 8 on spaghetti for chili.`},
     {show:() => shelf = 'pantry', ring:'#pop .shelf', title:'PANTRY', text:() => `Ingredients live on shelves like these. Pick one, then choose where it goes. The fridge works the same way.`},
     {show:() => station = 'stove', ring:'#panel .box', title:'STOVE', text:() => `Choose a heat, then watch and listen. Food keeps cooking while you are somewhere else, so it can burn.`},
     {show:() => station = 'stove', ring:'[data-a="skip"]', title:'TIMER', text:() => `Add time with <b>+30s</b> or <b>+1m</b>. Then <b>skip ▸▸</b> jumps straight to the end. The food really cooks for all of that time.`},

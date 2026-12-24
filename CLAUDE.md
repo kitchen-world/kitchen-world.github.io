@@ -21,9 +21,9 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 - Front-on pixel kitchen; stations open close-up panels. Recipe tab closed by default, no "why". Fun and realistic with grace.
 - Strict scoring: only a started recipe's dish plated from the pan is scored; extra butter is free up to 4 tbsp.
 - "plate it" is yellow and shows only where there is food (pan, pot, bowl; never the cutting board).
-- Eggs open from the start; 8/10 on eggs unlocks spaghetti and pancakes.
+- Eggs open from the start; 8/10 on eggs unlocks spaghetti and pancakes; 8/10 on spaghetti unlocks chili (`NEEDS` in game.js).
 - `volumes.js` holds the user's locked levels: never reset or rescale them. Sound Lab was removed at their request.
-- Settings has 0-10 sliders for effects (6 = as balanced) and music (`sfx/music.mp3`, looped).
+- Settings has 0-10 sliders for effects (6 = as balanced) and music, plus a set list (`SONGS` in game.js: file, name, loudness level).
 - Browsers may block music until the first click or key; the user rejected a start screen for this.
 
 ## Changelog
@@ -32,5 +32,5 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 
 ## Status
 - Last updated: 2026-12-23
-- Where we are: Published and matching local: tutorial, sound effects, music, plating changes, three scored recipes.
-- Next steps: act on playtest feedback; chicken stir-fry + rice; then oven + muffins. No sound yet for pancake flip or unlock.
+- Where we are: 1.6.0 (chili, song picker, tidier recipes tab) is published.
+- Next steps: playtest feedback on chili; chicken stir-fry + rice; then oven + muffins. No sound yet for pancake flip or unlock.

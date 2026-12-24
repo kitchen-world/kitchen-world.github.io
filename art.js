@@ -19,7 +19,7 @@ function painter(ctx){
 }
 function seeded(n){ return ()=> (n=(n*16807)%2147483647)/2147483647; }
 
-const SPICE_COLOR={salt:'#ffffff',pepper:'#4a4440',paprika:'#d9431f','garlic powder':'#efe2b8',cumin:'#a9752f',oregano:'#5f8c35','chili flakes':'#c81e12',cinnamon:'#9a5424'};
+const SPICE_COLOR={salt:'#ffffff',pepper:'#4a4440',paprika:'#d9431f','garlic powder':'#efe2b8',cumin:'#a9752f',oregano:'#5f8c35','chili flakes':'#c81e12',cinnamon:'#9a5424','chili powder':'#8f2a10'};
 function jar(p,name){
   const c=SPICE_COLOR[name];
   p.obj(o=>{o.r(7,2,10,3,'#b98552');o.r(8,2,3,1,'#dcae7a');o.r(6,6,12,16,'#cfe8ee');o.r(5,8,14,13,'#cfe8ee');o.r(6,9,12,12,c);});
@@ -32,6 +32,7 @@ function jar(p,name){
     cumin:o=>{o.r(10,14,1,3,c);o.r(12,15,1,3,c);o.r(14,13,1,3,c);},
     oregano:o=>{o.e(11,16,2,1.5,c);o.e(14,14,2,1.5,c);o.r(12,15,1,3,c);},
     'chili flakes':o=>{o.r(10,13,2,2,c);o.r(11,15,3,2,c);o.r(14,17,2,1,c);o.r(10,12,1,1,'#4c7a2a');},
+    'chili powder':o=>{o.e(12,16,3,2,c);o.r(11,13,3,2,'#c8481e');o.r(12,12,1,1,'#4c7a2a');},
     cinnamon:o=>{o.r(10,14,6,2,c);o.r(9,16,6,2,'#c77a3c');}};
   m[name](p);
 }
@@ -51,6 +52,10 @@ const ITEMS={
   'crushed tomatoes':p=>{p.obj(o=>{o.r(5,4,14,18,'#c9342a');o.r(5,4,14,2,'#cfd6dd');o.r(5,20,14,2,'#cfd6dd');});p.r(7,9,10,8,'#fff6df');p.e(12,13,3,3,'#e6412c');p.r(11,9,3,2,'#4c8a2c');},
   basil:p=>{p.obj(o=>{o.r(11,12,2,10,'#3f7a2a');o.e(8,10,5,3.5,'#5fa838');o.e(16,9,5,3.5,'#5fa838');o.e(12,5,3.5,4,'#6fbf4a');});p.r(6,10,4,1,'#a5dd85');p.r(14,9,4,1,'#a5dd85');},
   'baking powder':p=>{p.obj(o=>{o.r(6,7,12,15,'#c9342a');o.r(6,4,12,3,'#cfd6dd');});p.r(8,11,8,7,'#fff6df');p.e(12,14.5,2.5,2,'#f2b32c');},
+  'ground beef':p=>{p.obj(o=>{o.r(2,9,20,13,'#e8eef2');});p.obj(o=>o.e(12,15,8,5,'#c9434e'));
+    for(const [x,y] of [[7,14],[10,12],[13,16],[15,13],[9,17],[16,16]])p.r(x,y,2,1,'#f0a0a4');},
+  'kidney beans':p=>{p.obj(o=>{o.r(5,4,14,18,'#8f2f2a');o.r(5,4,14,2,'#cfd6dd');o.r(5,20,14,2,'#cfd6dd');});p.r(7,9,10,8,'#fff6df');
+    p.e(10,12,2.5,1.5,'#7a1f1c');p.e(14,14,2.5,1.5,'#7a1f1c');p.e(10,15,2,1.3,'#7a1f1c');},
   sugar:p=>{p.obj(o=>{o.r(5,5,14,17,'#f7d6e0');o.r(7,2,10,3,'#e8b6c6');});p.r(8,10,8,8,'#ffffff');p.r(10,12,2,2,'#c6d8e8');p.r(13,14,2,2,'#c6d8e8');}
 };
 const cache={};
@@ -88,6 +93,7 @@ function pooled(p,amounts,cx,cy,rx,ry,bits,layers={},order=[]){
     else if(name==='bread') breadSlices(p,cx,cy,rx,q);
     else if(name==='rice') riceHeap(p,cx,cy,rx,ry,q);
     else if(name==='pasta') drySpaghetti(p,cx,cy,rx,ry,q);
+    else if(name==='kidney beans') beans(p,cx,cy,rx,ry,q);
     else scatter(p,{[name]:q},...bits);
   });
 }
@@ -96,6 +102,43 @@ function breadSlices(p,cx,cy,rx,bread){
     p.obj(o=>{o.e(x,cy-4*s,8*s,4*s,'#c98a3e');o.r(x-7*s,cy-4*s,14*s,10*s,'#c98a3e');});
     p.e(x,cy-4*s,6*s,2.5*s,'#f4d9a0');p.r(x-5*s,cy-3*s,10*s,7*s,'#f4d9a0'); }
 }
+// Crumbled ground beef, coloured by how cooked it is.
+function crumbs(p,cx,cy,rx,ry,q,burn=0,few=false){
+  const col = burn>8 ? '#241208' : q.cook<20 ? '#d65a66' : q.cook<75 ? '#b5746a' : q.cook<400 ? '#7a4526' : '#52301a';
+  const rnd=seeded(41), n=Math.min(34,(few?9:16)+q.n*6);
+  for(let i=0;i<n;i++){ const a=rnd()*6.28, d=Math.sqrt(rnd())*.72, x=cx+Math.cos(a)*d*rx, y=cy+Math.sin(a)*d*ry;
+    p.obj(o=>o.e(x,y,2+rnd()*1.5,1.3+rnd(),col)); p.r(x-1,y-1,1,1,q.cook<75?'#f0a6a8':'#a9683c'); }
+}
+function beans(p,cx,cy,rx,ry,q){
+  const rnd=seeded(53);
+  for(let i=0;i<Math.min(24,q*13);i++){ const a=rnd()*6.28, d=Math.sqrt(rnd())*.75, x=cx+Math.cos(a)*d*rx, y=cy+Math.sin(a)*d*ry;
+    p.obj(o=>o.e(x,y,2.2,1.4,'#8a2a26')); p.r(x-1,y-1,1,1,'#d9736a'); }
+}
+const stewColor = s => s.cook<900 ? '#d2452a' : s.cook<1800 ? '#ae331c' : s.cook<=3600 ? '#8c2914' : '#66200f';
+// The pot seen from above, for food that is not under water.
+function openPot(p,k,cx){
+  const cy=26, flames={low:3,med:4,high:5}[k.potHeat];
+  if(flames) for(let i=0;i<flames;i++) p.obj(o=>taper(o,cx-flames*3+i*6+3,48,1,2,6,'#ff7a1a'));
+  p.obj(o=>{o.r(8,cy-4,10,8,'#8f969f');o.r(78,cy-4,10,8,'#8f969f');o.e(cx,cy+6,33,18,'#8f969f');o.e(cx,cy,34,19,'#dfe5ea');});
+  p.e(cx,cy,30,16,'#6f7a85');p.e(cx,cy+2,28,13,'#4d5560');
+  const {onion, oil, ...stuff}=k.potStuff, s=k.stew, layers={};
+  if(s) p.e(cx,cy+2,28,13,stewColor(s)); else if(oil) p.e(cx,cy+3,18,7,'#8a7a30');
+  if(onion){ const rnd=seeded(61), col=k.soft<60?'#f6f0f8':k.soft<240?'#efe3c4':'#e3c88c';
+    for(let i=0;i<Math.min(26,onion*(s?6:18));i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*.8,x=cx+Math.cos(a)*d*26,y=cy+2+Math.sin(a)*d*11;p.r(x,y,3,2,col);p.r(x,y+2,3,1,'#8a6a7a');} }
+  if(k.meat.pot) layers.beef=()=>crumbs(p,cx,cy+2,28,13,k.meat.pot,k.char.burn,!!s);
+  pooled(p,stuff,cx,cy+2,24,11,[EXTRA_COLOR,cx,cy+2,22,10,2,8],layers,['beef']);
+  scatter(p,k.potSpice,{...SPICE_COLOR,salt:'#ffffff'},cx,cy+2,24,11);
+  if(s && k.potT>=100){ const rnd=seeded(Math.round(s.cook)%89+3); for(let i=0;i<7;i++) p.obj(o=>o.e(cx-18+rnd()*36,cy-4+rnd()*11,1.5,1,'#e8694a')); }
+}
+// A bowl of chili, for the plate at the end and the recipe card.
+function chiliBowl(p,k,cx,cy,s=1){
+  p.obj(o=>{o.e(cx,cy+8*s,13*s,7*s,'#d3d9e0');taper(o,cx,cy,18*s,13*s,9*s,'#eef1f4');o.e(cx,cy,18*s,8*s,'#ffffff');});
+  p.e(cx,cy,15*s,6*s,k.stew?stewColor(k.stew):'#5a3a22');
+  if(k.meat.pot) crumbs(p,cx,cy,13*s,5*s,k.meat.pot,0,true);
+  if(k.potStuff['kidney beans']) beans(p,cx,cy,14*s,5*s,0.5);
+  if(k.potStuff.cheese) scatter(p,{cheese:1},EXTRA_COLOR,cx,cy-1,8*s,3*s,2,8);
+}
+
 // A mound of white grains.
 function riceHeap(p,cx,cy,rx,ry,q){
   const w=rx*Math.min(.8,.5+q*.12), h=ry*Math.min(.75,.45+q*.12), rnd=seeded(17);
@@ -118,6 +161,7 @@ function pastaDish(p,k,cx,cy,rx,ry){
   if(s&&!s.pasta) scatter(p,{x:.6},{x:'#ff8a5c'},cx,cy,rx*.8,ry*.8,2,12);
   const layers={};
   if(k.garlic) layers.garlic=()=>chips(p,k.garlic,cx,cy,rx*.7,ry*.7);
+  if(k.meat?.pan) layers.beef=()=>crumbs(p,cx,cy,rx,ry,k.meat.pan,k.meat.pan.burn);
   if(k.noodles?.boxes && !s?.pasta) layers.noodles=()=>strands(p,cx,cy,rx-3,ry-2,28+k.noodles.boxes*6);
   pooled(p,k.loose,cx,cy,rx,ry,[EXTRA_COLOR,cx,cy,rx*.7,ry*.7,2,8],layers,k.panOrder);
   scatter(p,k.looseSpice,{...SPICE_COLOR,salt:'#ffffff'},cx,cy,rx*.8,ry*.8);
@@ -209,11 +253,13 @@ function foodIcon(k){
   const c=canvas(40,28), p=painter(c.getContext('2d'));
   if(k.eggs) eggFood(p,k.eggs,20,14,16,10);
   else if(k.stack.length) stackPicture(p,k.stack,20,18);
+  else if(k.stew) chiliBowl(p,k,20,11);
   else p.obj(o=>pastaDish(o,k,20,14,18,11));
   return c.toDataURL();
 }
 function dishPicture(k){
   const c=canvas(64,44), p=painter(c.getContext('2d'));
+  if(k.stew || k.meat.pot){ p.e(34,37,22,6,'#00000022'); chiliBowl(p,k,32,16,1.6); return c.toDataURL(); }   // chili: just the bowl
   p.e(38,26,26,17,'#00000022');
   p.obj(o=>o.e(36,23,26,18,'#dfe8f5'));
   p.e(36,22,25,17,'#f4f7fc');p.e(36,23,20,13,'#c9d8ee');p.e(36,24,19,12,'#ffffff');
@@ -245,6 +291,7 @@ function sinkPicture(c,k){
 }
 function potPicture(c,k){
   const p=clear(c), cx=48, pot=k.pot||{temp:0,t:0,pasta:null};
+  if(!k.pot && (k.meat.pot || k.stew || Object.keys(k.potStuff).length || Object.keys(k.potSpice).length)) return openPot(p,k,cx);
   if(k.potHeat!=='off'){const n={low:3,med:4,high:5}[k.potHeat];for(let i=0;i<n;i++)p.obj(o=>taper(o,cx-n*3+i*6+3,49,1,2,6,'#ff7a1a'));}
   p.obj(o=>{o.r(14,20,8,4,'#8f969f');o.r(74,20,8,4,'#8f969f');taper(o,cx,14,27,27,31,'#aab2ba');taper(o,cx,45,26,23,3,'#8f969f');o.e(cx,14,28,7,'#dfe5ea');});
   p.e(cx,14,24,5,'#6f7a85');if(k.pot)p.e(cx,15,23,4,'#8fcbea');p.r(cx-22,22,3,18,'#dfe5ea');
@@ -277,7 +324,7 @@ function scenery(){
   for(const x of [8,24]){p.obj(o=>o.r(x,19,14,32,'#d29556'));p.obj(o=>o.r(x,56,14,33,'#d29556'));}
   p.r(20,48,2,7,'#3a2a1c');p.r(24,48,2,7,'#3a2a1c');
   // spice shelves
-  Object.values(SPICE_COLOR).forEach((col,i)=>{const x=51+(i%4)*8, y=i<4?26:42;
+  Object.values(SPICE_COLOR).slice(0,8).forEach((col,i)=>{const x=51+(i%4)*8, y=i<4?26:42;
     p.obj(o=>{o.r(x+1,y-10,3,2,'#a9744a');o.r(x,y-7,5,7,'#d5ecf2');o.r(x,y-4,5,4,col);});p.r(x+1,y-3,3,2,'#fff6df');});
   for(const y of [26,42]) p.obj(o=>{o.r(48,y+1,35,2,'#a9643b');o.r(49,y+3,2,3,'#a9643b');o.r(80,y+3,2,3,'#a9643b');});
   // counters
