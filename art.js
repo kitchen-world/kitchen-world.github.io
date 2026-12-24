@@ -194,9 +194,21 @@ function eggFood(p,e,cx,cy,rx,ry){
   scatter(p,e.spice,{...SPICE_COLOR,salt:'#ffffff'},...area);
   if(e.shell) p.r(cx+2,cy-1,2,2,'#ffffff');
 }
+// Billowing smoke in three frames: one cloud whose lumps rise, swell and pale.
+function billow(p,x,y,s=1){
+  const f=Math.floor(Date.now()/250)%3, shade=['#4e4e54','#66666d','#808087','#9b9ba2'];
+  const puffs=[0,1,2,3].map(i=>{ const h=i*3+f; return {r:(3+h*.6)*s, x:x+Math.sin(h*.9)*4*s, y:y-h*2.4*s, col:shade[i]}; });
+  p.obj(o=>puffs.forEach((q,i)=>{ const {r}=q, next=puffs[i+1];
+    o.e(q.x,q.y,r,r*.75,q.col); o.e(q.x-r*.8,q.y+r*.2,r*.6,r*.5,q.col); o.e(q.x+r*.85,q.y,r*.65,r*.55,q.col); o.e(q.x+r*.1,q.y-r*.55,r*.65,r*.5,q.col);
+    if(next) o.e((q.x+next.x)/2,(q.y+next.y)/2,r*.8,r*.7,q.col); }));   // joins this lump to the next
+  puffs.forEach(q=>p.e(q.x-q.r*.2,q.y-q.r*.45,q.r*.4,q.r*.25,'#b9b9c0'));
+}
+// The close-ups that can smoke have spare room on top for it to rise into.
+function tall(c){ c.height=80; const p=clear(c); c.getContext('2d').translate(0,24); return p; }
+function smokeAbove(c,x){ const ctx=c.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); billow(painter(ctx),x,46,1.2); }
 function clear(c){ const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height); return painter(ctx); }
 function panPicture(c,k){
-  const p=clear(c), cx=38;
+  const p=tall(c), cx=38;
   if(k.heat!=='off'){ const n={low:3,med:4,high:5}[k.heat], h={low:4,med:6,high:8}[k.heat];
     p.obj(o=>{for(let i=0;i<n;i++){const x=cx-n*3+i*6+3;taper(o,x,55-h,1,2,h,'#ff7a1a');o.r(x-1,52,2,3,'#ffd23a');}}); }
   p.obj(o=>{o.r(68,23,8,5,'#8f969f');o.r(74,22,20,7,'#7a4e30');});
@@ -213,22 +225,38 @@ function panPicture(c,k){
     p.obj(o=>o.e(x,y,11,6,cakeColor(c.flips%2 ? c.a : 0)));
     if(c.chips){const rnd=seeded(77+i);for(let n=0;n<7;n++)p.r(x-7+rnd()*13,y-3+rnd()*5,2,2,'#4a2513');}
     if(!(c.flips%2) && c.a>=50){const rnd=seeded(9+i);for(let n=0;n<(c.a<90?4:12);n++)p.r(x-7+rnd()*14,y-3+rnd()*6,1,1,'#c9a45a');} });
+  if(smokeFrom(k).pan) smokeAbove(c,cx);
 }
 function bowlPicture(c,b){
   const p=clear(c), cx=48;
   p.obj(o=>{taper(o,cx,20,38,34,10,'#7fb3d5');taper(o,cx,30,34,22,12,'#7fb3d5');taper(o,cx,42,21,17,5,'#7fb3d5');
     taper(o,cx,47,14,14,4,'#5d92b8');o.e(cx,20,38,13,'#eef4f8');});
   p.e(cx,20,34,10,'#9bb4c4');p.e(cx,22,31,8,'#b9cdda');
-  p.r(cx-25,33,3,5,'#b8d8ee');p.r(cx-20,39,3,2,'#b8d8ee');
   const flour=b.extras.flour;
   if(flour){ const wet=b.milk||b.eggs;
     if(wet){ p.e(cx,23,29,7,'#f5dfa4'); if(b.mixed<2){const rnd=seeded(4);for(let i=0;i<(b.mixed?9:26);i++)p.r(cx-22+rnd()*44,19+rnd()*8,3,2,'#fffaf0');}
       if(!b.mixed&&b.eggs)p.e(cx-6,22,5,3,'#ffb21f'); }
     else p.e(cx,23,12+flour*16,3+flour*3,'#fdf8ea'); }
+  else if(b.creamed){   // pale and fluffy, in swirled peaks; richer once the eggs are in
+    const col=b.beaten?'#f7d97e':'#fbe9a6', hi=b.beaten?'#ffeeb0':'#fff8d8', lo=b.beaten?'#dfb650':'#e2c46c';
+    p.e(cx,23,29,7,lo); p.e(cx,22,28,6,col);
+    for(const [dx,dy,r] of [[-17,0,8],[2,-3,10],[18,0,8],[-6,3,7],[10,3,7]]){ p.e(cx+dx,20+dy,r,r*.42,col); p.r(cx+dx-r*.6,19+dy,r,1,hi); p.r(cx+dx-r*.2,21+dy,r*.8,1,lo); }
+    if(b.eggs&&!b.beaten) for(let i=0;i<Math.min(b.eggs,4);i++){ const x=cx-12+i*9; p.e(x,21,4,2.5,'#ffb21f'); p.r(x-2,20,2,1,'#ffe08a'); } }
+  else if(b.extras.butter&&b.extras.sugar){   // cubes of butter on a heap of sugar
+    p.e(cx,25,27,5,'#e9e4da'); p.e(cx+4,23,20,5,'#ffffff');
+    const rnd=seeded(19); for(let i=0;i<40;i++) p.r(cx-22+rnd()*48,20+rnd()*8,1,1,rnd()<.5?'#cfc8bc':'#ffffff');
+    for(const [dx,dy] of [[-17,-3],[-6,0],[-16,3]]) p.obj(o=>{o.r(cx+dx,20+dy,10,5,'#ffdd55');o.r(cx+dx,20+dy,10,2,'#fff0a0');});
+    if(b.eggs) for(let i=0;i<Math.min(b.eggs,4);i++) p.e(cx+4+i*8,21,4,2.5,'#ffb21f'); }
   else if(b.eggs){ if(b.whisked){p.e(cx,23,29,7,'#ffd24a');p.r(cx-18,21,10,1,'#ffec8f');p.r(cx+6,26,12,1,'#eeb52c');}
     else { p.e(cx,23,28,7,'#fdf3d0'); for(let i=0;i<b.eggs;i++){const x=cx-18+(i%4)*12+(i>3?6:0),y=21+Math.floor(i/4)*3;p.e(x,y,4,2.5,'#ffb21f');p.r(x-2,y-1,2,1,'#ffe08a');} } }
   else if(b.milk) p.e(cx,23,27,6,'#ffffff');
-  if(!flour) scatter(p,b.extras,EXTRA_COLOR,cx,23,24,5,2,8); if(!flour) scatter(p,b.spice,SPICE_COLOR,cx,23,26,5);
+  const {'chocolate chips':chips, butter, sugar, ...loose}=b.extras, mound=b.creamed||(butter&&sugar);
+  if(!flour) scatter(p,mound?loose:{...loose,...(butter?{butter}:{}),...(sugar?{sugar}:{})},EXTRA_COLOR,cx,23,24,5,2,8); if(!flour) scatter(p,b.spice,SPICE_COLOR,cx,23,26,5);
+  if(chips){   // a little pile on top, spread through once folded in
+    const rnd=seeded(31), rx=b.folded?26:15, ry=b.folded?6:4;
+    for(let i=0;i<Math.round(b.folded ? 4+chips*7 : 8+chips*16);i++){ const t=rnd()*6.28, d=Math.sqrt(rnd()), x=cx+Math.cos(t)*d*rx, y=22+Math.sin(t)*d*ry;
+      if(b.folded){ p.r(x,y,2,1,'#4a2513'); p.r(x,y+1,2,1,'#d9bd7c'); }   // only the tips show
+      else { p.r(x-1,y,4,2,'#4a2513'); p.r(x,y-1,2,1,'#4a2513'); p.r(x,y,1,1,'#8a5a3a'); } } }
   if(b.shell) p.r(cx+7,21,3,2,'#ffffff');
 }
 function boardPicture(c,board){
@@ -278,13 +306,14 @@ function miniTin(p,t,x,y,rows){
       if(t.batter.extras['chocolate chips']) p.r(mx+1+(i+r)%2,base-(flat?1:2),1,1,'#4a2513'); } }
 }
 function ovenPicture(c,k){
-  const p=clear(c), t=k.tin, hot=k.oven!=='off';
+  const p=tall(c), t=k.tin, hot=k.oven!=='off';
   if(t && !t.in){ p.obj(o=>o.r(4,49,88,5,'#dba96a')); muffinTin(p,t,48,43); return; }   // out on the counter
   p.obj(o=>o.r(6,3,84,50,'#c9d0d6'));p.r(12,6,72,3,'#777f87');
   p.obj(o=>o.r(12,12,72,37,hot?(k.ovenT>300?'#c2561f':'#8a4a2a'):'#4a3a3a'));
   if(hot) p.r(16,46,64,2,'#ff9a2a');
   p.r(13,43,70,1,'#aab2ba');
   if(t){ const ctx=c.getContext('2d'); ctx.save(); ctx.beginPath(); ctx.rect(12,12,72,37); ctx.clip(); muffinTin(p,t,48,37); ctx.restore(); }   // nothing pokes past the window
+  if(smokeFrom(k).oven) smokeAbove(c,48);
 }
 // Just the food, for the recipe cards.
 function foodIcon(k){
@@ -330,8 +359,8 @@ function sinkPicture(c,k){
   for(let i=0;i<7;i++){const x=12+rnd()*70,y=10+rnd()*20;p.obj(o=>o.e(x,y,1.5+rnd(),1.5+rnd(),'#eaf7ff'));}
 }
 function potPicture(c,k){
-  const p=clear(c), cx=48, pot=k.pot||{temp:0,t:0,pasta:null};
-  if(!k.pot && (k.meat.pot || k.stew || Object.keys(k.potStuff).length || Object.keys(k.potSpice).length)) return openPot(p,k,cx);
+  const p=tall(c), cx=48, pot=k.pot||{temp:0,t:0,pasta:null};
+  if(!k.pot && (k.meat.pot || k.stew || Object.keys(k.potStuff).length || Object.keys(k.potSpice).length)) { openPot(p,k,cx); if(smokeFrom(k).pot) smokeAbove(c,cx); return; }
   if(k.potHeat!=='off'){const n={low:3,med:4,high:5}[k.potHeat];for(let i=0;i<n;i++)p.obj(o=>taper(o,cx-n*3+i*6+3,49,1,2,6,'#ff7a1a'));}
   p.obj(o=>{o.r(14,20,8,4,'#8f969f');o.r(74,20,8,4,'#8f969f');taper(o,cx,14,27,27,31,'#aab2ba');taper(o,cx,45,26,23,3,'#8f969f');o.e(cx,14,28,7,'#dfe5ea');});
   p.e(cx,14,24,5,'#6f7a85');if(k.pot)p.e(cx,15,23,4,'#8fcbea');p.r(cx-22,22,3,18,'#dfe5ea');
@@ -417,9 +446,12 @@ function scenePicture(c,k){
     else for(let i=0;i<3;i++){ const x=169+i*5;
       p.r(x,87,4,2,'#8fb8e0'); p.r(x,85,4,2,muffinColor(k.tin.brown)); p.r(x+1,84,2,1,muffinColor(k.tin.brown)); p.r(x+1,85,1,1,'#4a2513'); }
   }
-  const steam=(x,col)=>{p.r(x,50,2,4,col);p.r(x+2,46,2,4,col);};
-  if(((e||k.sauce)&&k.panT>90)||smoking(k)) for(const x of [181,187]) steam(x,smoking(k)?'#4a4a4a':'#ffffff');
-  if(k.pot&&k.pot.temp>=80) steam(166,'#ffffff');
+  const steam=(x,col)=>{p.r(x,50,2,4,col);p.r(x+2,46,2,4,col);}, smoke=smokeFrom(k);
+  if((e||k.sauce)&&k.panT>90&&!smoke.pan) for(const x of [181,187]) steam(x,'#ffffff');
+  if(smoke.pan) billow(p,186,54,1.1);
+  if(smoke.pot) billow(p,166,49,1.1);
+  if(smoke.oven) billow(p,176,76,1);
+  if(k.pot&&k.pot.temp>=80&&!smoke.pot) steam(166,'#ffffff');
 }
 // The open cupboard shows whatever is stored in it.
 function cupboardPicture(c,k){

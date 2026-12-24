@@ -82,3 +82,7 @@ button.plate:hover{background:#ffc21f}
 .settings>h2:not(:first-child){margin-top:18px}.settings>h2.other:not(:first-child){margin-top:28px}
 .settings h2+p.dim{margin-top:2px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr)}
+ul.checks{list-style:none;padding-left:0}.checks label{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;cursor:pointer}.checks input:checked+span{text-decoration:line-through;opacity:.55}
+.got{font-weight:normal;text-decoration:line-through;opacity:.55}
+.art.tall{margin-top:calc(min(100%,384px) * -0.25)}
+.checks input:checked+span .got{opacity:1}

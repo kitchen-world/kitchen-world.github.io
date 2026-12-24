@@ -5,9 +5,9 @@ function newKitchen(){
   return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false, wash:0, dirty:false,
     pot:null, potHeat:'off', garlic:null, sauce:null, noodles:null, drained:null, cup:false,
     meat:{pan:null, pot:null}, stew:null, potT:ROOM, soft:0, char:{since:0, burn:0, stirs:0},
-    oven:'off', ovenT:70, ready:null, chime:false, tin:null, recipe:null, panOut:true, potOut:true, potStuff:{}, potSpice:{}, cakes:[], stack:[]};
+    oven:'off', ovenT:70, ready:null, chime:false, tin:null, recipe:null, added:{}, panOut:true, potOut:true, potStuff:{}, potSpice:{}, cakes:[], stack:[]};
 }
-function newBowl(){ return {eggs:0, shell:0, milk:0, mixed:0, portions:null, whisked:false, spice:{}, extras:{}}; }
+function newBowl(){ return {eggs:0, shell:0, milk:0, mixed:0, portions:null, whisked:false, creamed:false, beaten:false, folded:false, early:false, spice:{}, extras:{}}; }
 
 function addEggsToPan(k){
   const b = k.bowl;
@@ -75,11 +75,11 @@ const toothpick = t => t.inside<1200 ? 'comes out covered in wet batter.' : t.in
 function scoop(k){
   const b = k.bowl;
   k.tin = {inside:0, brown:0, in:false, cold:false, wrong:false, high:0, lowered:false, cups:Math.max(1, Math.min(12, Math.round((b.extras.flour||0)*6))),
-    batter:{extras:{...b.extras}, spice:{...b.spice}, milk:b.milk, eggs:b.eggs, mixed:b.mixed, shell:b.shell}};
+    batter:{extras:{...b.extras}, spice:{...b.spice}, milk:b.milk, eggs:b.eggs, mixed:b.mixed, shell:b.shell, creamed:b.creamed, beaten:b.beaten, folded:b.folded, early:b.early}};
   k.bowl = newBowl();
 }
 function scoreMuffins(t){
-  const {notes, lose, result} = grader(), {extras:x, spice, milk, eggs, mixed, shell} = t.batter;
+  const {notes, lose, result} = grader(), {extras:x, spice, milk, eggs, mixed, shell, creamed, beaten, folded, early} = t.batter;
   const want = (have, need, note) => { if(Math.abs((have||0)-need)>0.01) lose(10, `Recipe: ${note}`); };
   want(x.flour, 2, '2 cups of flour'); want(x.sugar, 48, '1 cup of sugar'); want(x['baking powder'], 2, '2 tsp of baking powder');
   want(spice.salt, 0.5, '1/2 tsp of salt'); want(milk, 0.5, '1/2 cup of milk'); want(eggs, 2, '2 eggs'); want(x.vanilla, 1, '1 tsp of vanilla');
@@ -88,6 +88,10 @@ function scoreMuffins(t){
   if(butter<8) lose(10, 'Recipe: 1/2 cup of butter'); else if(butter>12) lose(10, 'Recipe: more than 4 tbsp of extra butter');
   const listed = ['flour','sugar','baking powder','butter','vanilla','chocolate chips'];
   if(Object.keys(x).some(n=>!listed.includes(n)) || Object.keys(spice).some(n=>n!=='salt')) lose(10, 'Recipe: something extra in the batter');
+  if(!creamed) lose(10, 'Batter: cream the butter and sugar first');
+  if(!beaten) lose(10, 'Batter: beat the eggs into the butter and sugar');
+  if(early) lose(10, 'Batter: fold the chips in after mixing');
+  else if(x['chocolate chips'] && !folded) lose(10, 'Batter: the chips were never folded in');
   if(!mixed) lose(10, 'Batter: not mixed'); else if(mixed>1) lose(10, 'Batter: overmixed, so the muffins are tough');
   if(shell) lose(15, 'Crunch: eggshell!');
   if(t.cold) lose(10, 'Oven: not preheated');
@@ -229,7 +233,13 @@ function addFat(k, kind){
   f.melt = (f.melt*n + (kind==='oil' ? 1 : 0))/(n+1); f.brown = f.brown*n/(n+1); f[kind]++;
 }
 const butterBurnt = k => k.butter && k.butter.brown>25;
-function smoking(k){ return !!((k.tin && k.tin.in && k.tin.brown>2500) || k.cakes.some(c=>Math.max(c.a,c.b)>200) || (k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k) || k.char.burn>8 || (k.meat.pan && k.meat.pan.burn>8)); }
+// where the smoke is coming from
+const smokeFrom = k => ({
+  pan: !!(k.cakes.some(c=>Math.max(c.a,c.b)>200) || (k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k) || (k.meat.pan && k.meat.pan.burn>8)),
+  pot: k.char.burn>8,
+  oven: !!(k.tin && k.tin.in && k.tin.brown>2500)
+});
+function smoking(k){ return Object.values(smokeFrom(k)).some(Boolean); }
 
 function eggLook(e){
   const avg = (e.bottom+e.top)/2;

@@ -33,5 +33,5 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 
 ## Status
 - Last updated: 2026-12-24
-- Where we are: 1.7.0 (muffins, oven, pancake chips) is published.
-- Next steps: playtest feedback on muffins; chicken stir-fry + rice. No sound yet for pancake flip or unlock.
+- Where we are: 1.8.0 (muffin method, step checklist, crossed-off ingredients, smoke) is published.
+- Next steps: playtest feedback; chicken stir-fry + rice. No sound yet for pancake flip or unlock.

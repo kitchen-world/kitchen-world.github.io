@@ -1,5 +1,15 @@
 # Kitchen World changelog
 
+## 1.8.0 (2026-12-24)
+- Muffins follow the recipe's method: cream, beat in eggs, mix, then fold in chips.
+- New setting: a checklist for recipe steps.
+- The recipe tab stays open when you start cooking.
+- Eggshell falls in a little more often.
+- Recipe ingredients are crossed out as you add them.
+- Animated smoke when something burns.
+- New mixing bowl art, with chocolate chips.
+- Opening recipes no longer closes the pantry, fridge or spice rack.
+
 ## 1.7.0 (2026-12-24)
 - New recipe: chocolate chip muffins, with a working oven and muffin tin.
 - New ingredients: vanilla and chocolate chips. Oil can now go in the bowl.
