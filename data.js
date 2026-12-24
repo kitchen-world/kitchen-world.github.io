@@ -10,14 +10,15 @@ const SHELVES = {
 const COOK = ['pan','pot'], MIX = ['bowl','pan','pot'];
 // Ingredients you measure out: cups for flour and milk, spoons for the rest.
 const MEASURES = {
+  water:{'splash':1/16,'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1},
   butter:{'1 tbsp':1,'2 tbsp':2,'1/2 cup':8},
   flour:{'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1}, milk:{'splash':1/16,'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1},
   sugar:{'1 tsp':1,'1 tbsp':3,'1/2 cup':24,'1 cup':48},
   vanilla:{'1 tsp':1}, 'chocolate chips':{'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1}, 'baking powder':{'1 tsp':1,'1 tbsp':3}
 };
-const UNIT = {butter:'tbsp', flour:'cup', milk:'cup', sugar:'tsp', 'baking powder':'tsp',
+const UNIT = {water:'cup', butter:'tbsp', flour:'cup', milk:'cup', sugar:'tsp', 'baking powder':'tsp',
   vanilla:'tsp', 'chocolate chips':'cup'};
-const USES = {egg:MIX, milk:MIX, cheese:MIX, basil:MIX, butter:MIX, oil:MIX, pasta:COOK, 'crushed tomatoes':COOK,
+const USES = {water:MIX, egg:MIX, milk:MIX, cheese:MIX, basil:MIX, butter:MIX, oil:MIX, pasta:COOK, 'crushed tomatoes':COOK,
   bread:COOK, rice:COOK, flour:MIX, sugar:MIX, 'baking powder':MIX, tomato:['board'], onion:['board'], garlic:['board'], 'ground beef':COOK, 'kidney beans':COOK,
   vanilla:['bowl'], 'chocolate chips':MIX};
 const RECIPES = [{
@@ -56,11 +57,11 @@ const RECIPES = [{
 },{
   id:'chili', name:'Classic beef chili', icon:'ground beef', info:'4 people · about 1 hr · easy',
   need:[['oil','1 tbsp oil'],['onion','1 onion'],['chili powder','2 tbsp chili powder'],['cumin','1 tsp cumin'],['oregano','1 tsp oregano'],
-    ['ground beef','1 lb ground beef'],['salt','1 tsp salt'],['pepper','a pinch of pepper'],['kidney beans','1 can kidney beans'],['crushed tomatoes','1 can crushed tomatoes']],
+    ['ground beef','1 lb ground beef'],['salt','1 tsp salt'],['pepper','a pinch of pepper'],['kidney beans','1 can kidney beans'],['crushed tomatoes','1 can crushed tomatoes'],['water','1 cup water']],
   steps:['Dice the {onion@board|1:onion} on the cutting board.','Put {oil@pot|1:oil} in the dry pot on medium, add the {onion@pot|1:onion} and soften it for 5 to 7 minutes.',
     'Add the {chili powder@pot|6:chili powder}, {cumin@pot|1:cumin} and {oregano@pot|1:oregano} and let them toast for a minute or two.',
     'Add the {ground beef@pot|1:ground beef}, {salt@pot|1:salt} and {pepper@pot|0.0625:pepper}. Break it up and stir until no pink is left, about 3 to 4 minutes. It is safe at 160°F, so check with the thermometer.',
-    'Add the {kidney beans@pot|1:kidney beans} and {crushed tomatoes@pot|1:crushed tomatoes}.','Turn the heat to low and simmer 35 to 45 minutes, stirring now and then.','Plate from the pot.'],
+    'Add the {kidney beans@pot|1:kidney beans}, {crushed tomatoes@pot|1:crushed tomatoes} and {water@pot|1:1 cup of water}.','Turn the heat to low and simmer 35 to 45 minutes, stirring now and then.','Plate from the pot.'],
   sources:[['Food Network: classic chili (halved and simplified)','https://www.foodnetwork.com/recipes/food-network-kitchen/classic-chili-5592914'],
     ['USDA: safe minimum temperatures','https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart']]
 },{

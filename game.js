@@ -82,8 +82,8 @@ const PANELS = {
       : '<p class="dim">Nothing on the board.</p>')),
   cupboard: () => box('CUPBOARD', art('pic') + ['pan','pot'].map(v=>btn('stow:'+v, (k[v+'Out']?'put away the ':'take out the ')+v)).join('')),
   bin: () => box('BIN', '<p>Throw things away.</p>' + btn('dump','empty the bowl') + btn('bintoss','scrape the pan and stack') + btn('emptypot','empty the pot') + btn('clear','clear the board') + (k.tin ? btn('dumptin','throw muffins out') : '')),
-  sink: () => box('SINK', art('pic') + `<p id="washing">${k.wash ? '' : k.dirty ? 'The dishes are dirty.' : 'Ready when you are.'}</p>` + btn('wash','wash dishes')
-    + btn('fill','fill the pot') + (making('pasta') || (k.pot && k.pot.pasta) ? btn('drain','drain the spaghetti') : '')),
+  sink: () => box('SINK', art('pic') + `<p id="washing">${k.wash ? '' : k.dirty ? 'The dishes are dirty.' : 'Ready when you are.'}</p>` + btn('wash','wash dishes') + btn('water','water')
+    + btn('fill','fill the pot') + (making('pasta') || (k.pot && k.pot.pasta) ? btn('drain','drain the spaghetti') : '') + (picked==='water' ? shelfActions() : '')),
   oven: () => box('OVEN', art('pic',true) + '<div id="ovenlive"></div>' + (k.tin ? btn(k.tin.in?'tinout':'tinin', k.tin.in?'take the tin out':'put the tin in') + btn('poke','toothpick test') + plateBtn('oven') + btn('dumptin','throw muffins out') : '')
     + '<h2>TEMPERATURE</h2>' + ['off','350','375','400','425'].map(t=>btn('oventemp:'+t, t==='off'?t:t+'°F', t===k.oven)).join('')) + timerBox()
 };
@@ -154,7 +154,7 @@ function soundscape(){
     noises[n]?.strength(duck);
   }
 }
-const LIQUID = ['milk','oil','vanilla','crushed tomatoes'], drawer = x => x==='fridge' || x==='pantry';
+const LIQUID = ['water','milk','oil','vanilla','crushed tomatoes'], drawer = x => x==='fridge' || x==='pantry';
 // The sound a button makes: its own effect if the action has one, otherwise the click.
 function soundFor(name, args, changed, before){
   if(name==='go' && drawer(args[0])) return 'drawer';
@@ -162,7 +162,7 @@ function soundFor(name, args, changed, before){
     if(name==='use') return args[0]==='egg' ? 'crack' : LIQUID.includes(args[0]) ? 'milk' : 'button';
     if(name==='stow') return 'panaway';
     if(name==='tinin' || name==='tinout') return 'panaway';
-    if(name==='ladle' || name==='scoop' || (name==='pour' && (before.bowl.eggs || before.bowl.milk || before.bowl.extras.oil || before.bowl.extras.vanilla))) return 'pour';
+    if(name==='ladle' || name==='scoop' || (name==='pour' && (before.bowl.eggs || before.bowl.milk || before.bowl.extras.oil || before.bowl.extras.vanilla || before.bowl.extras.water))) return 'pour';
     if(['toss','bintoss','dump','emptypot','clear','dumptin'].includes(name)) return 'sweep';
     if(name==='sp') return 'season';
     if(name==='dice') return 'chop';
@@ -278,8 +278,9 @@ const DO = {
     const b = k.bowl, food = k.tin || panFull() || potFull() || k.drained || k.stack.length || k.board.length || b.eggs || b.milk || any(b.extras) || any(b.spice);
     if(food && !k.dirty) return say('Toss the food in the pan, pot, bowl and board first.');
     wash(k); say('Washing up...'); },
-  go: s => { if(s==='clock') shelf = s; else if(SHELVES[s]){ shelf = s; picked = null; query = ''; say(''); } else station = s; },
+  go: s => { if(s==='clock') shelf = s; else if(SHELVES[s]){ shelf = s; picked = null; query = ''; say(''); } else { station = s; if(s==='sink') picked = null; } },
   pick: id => { picked = id; say(''); },
+  water: () => { picked = 'water'; say(''); },
   choose: i => { recipeAt = +i; },
   begin: id => {
     if(!unlocked(id)) return;
@@ -320,7 +321,7 @@ const DO = {
     if(!k.potOut) return say('Take the pot out of the cupboard first.');
     if(k.pot) return say('The pot is already full.');
     if(k.meat.pot || k.stew) return say('The pot has food in it. Empty it first.');
-    k.pot = {temp:ROOM, pasta:null, t:0}; tasted = '';
+    k.pot = {temp:ROOM, pasta:null, t:0}; tasted = ''; delete k.potStuff.water;
     const n = k.potStuff.pasta; if(n){ delete k.potStuff.pasta; dropPasta(n); }
     say('The pot is full of water and on the back burner.'); },
   drain: () => { const q = k.pot && k.pot.pasta; if(!q) return say('There is no spaghetti to drain.');
@@ -348,6 +349,7 @@ const DO = {
       fresh.forEach(c=>c.chips = true); return say('Chocolate chips dotted over the pancakes.'); }
     if(where==='board'){ if(k.board.length>=6) return say('The board is full.'); k.board.push({id, chopped:false}); return say(`A ${id} goes on the board. Now on it: ${id} ×${k.board.filter(x=>x.id===id).length}.`); }
     if(where!=='bowl' && !k[where+'Out']) return say(`Take the ${where} out of the cupboard first.`);
+    if(id==='water' && where==='pot' && k.pot) return say('The pot is already full of water.');
     if(id==='egg' && where==='bowl'){ if(k.bowl.eggs>=12) return say('The bowl is full.'); return crack(k.bowl); }
     if(id==='egg' && where==='pan' && !k.sauce && !k.garlic){ const keep = k.bowl; k.bowl = newBowl(); crack(k.bowl); addEggsToPan(k); k.bowl = keep; return say(`Egg into the pan. Now in there: egg ×${k.eggs.n}.`); }
     if(id==='ground beef'){

@@ -1,5 +1,9 @@
 # Kitchen World changelog
 
+## 1.9.0 (2026-12-24)
+- Get measured water from the sink.
+- Chili now takes a cup of water.
+
 ## 1.8.0 (2026-12-24)
 - Muffins follow the recipe's method: cream, beat in eggs, mix, then fold in chips.
 - New setting: a checklist for recipe steps.

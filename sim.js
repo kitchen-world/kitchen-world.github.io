@@ -222,8 +222,9 @@ function scoreChili(k){
   const {'chili powder':chili=0, cumin=0, oregano=0, salt=0, pepper=0, ...others} = k.potSpice;
   const about = (have, low, high, name) => { if(!have) lose(10, `Recipe: no ${name}`); else if(have<low) lose(10, `Seasoning: not enough ${name}`); else if(have>high) lose(10, `Seasoning: too much ${name}`); };
   about(chili, 5.5, 6.5, 'chili powder'); about(cumin, 0.9, 1.25, 'cumin'); about(oregano, 0.9, 1.25, 'oregano'); about(salt, 0.9, 1.5, 'salt'); about(pepper, 0.05, 0.3, 'pepper');
+  if(Math.abs((x.water||0)-1)>0.01) lose(10, x.water ? 'Recipe: 1 cup of water' : 'Recipe: no water');
   if(tooMuchButter(x.butter||0)) lose(10, 'Recipe: more than 4 tbsp of butter');
-  if(Object.keys(others).length || Object.keys(x).some(n=>!['oil','onion','kidney beans','butter'].includes(n))) lose(10, 'Recipe: something extra went in');
+  if(Object.keys(others).length || Object.keys(x).some(n=>!['oil','onion','kidney beans','butter','water'].includes(n))) lose(10, 'Recipe: something extra went in');
   return result();
 }
 

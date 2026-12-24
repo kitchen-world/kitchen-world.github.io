@@ -59,6 +59,7 @@ const ITEMS={
   sugar:p=>{p.obj(o=>{o.r(5,5,14,17,'#f7d6e0');o.r(7,2,10,3,'#e8b6c6');});p.r(8,10,8,8,'#ffffff');p.r(10,12,2,2,'#c6d8e8');p.r(13,14,2,2,'#c6d8e8');}
 };
 Object.assign(ITEMS,{
+  water:p=>{p.obj(o=>taper(o,12,4,7,5,18,'#dff1fb'));p.r(7,10,10,11,'#7fc8f0');p.r(7,10,10,2,'#b7e2f8');p.r(8,6,1,13,'#ffffff');},
   vanilla:p=>{p.obj(o=>{o.r(8,8,9,14,'#5b3a26');o.r(10,5,5,3,'#5b3a26');o.r(9,2,7,3,'#3a3f46');});p.r(9,12,7,6,'#fff6df');p.r(11,13,1,4,'#8a5322');p.r(13,14,1,3,'#8a5322');},
   'chocolate chips':p=>{p.obj(o=>{o.r(5,5,14,17,'#6b4a33');o.r(7,2,10,3,'#8f6a4e');});p.r(7,9,10,10,'#fff6df');for(const [x,y] of [[9,11],[13,12],[10,15],[14,16]]){p.r(x,y,2,2,'#4a2513');p.r(x,y-1,1,1,'#4a2513');}}
 });
@@ -87,7 +88,9 @@ function chips(p,g,cx,cy,rx,ry){
 // Draws what is in a pan or pot in the order it went in. Milk always pools underneath;
 // bread, rice and spaghetti get their own shapes, and everything else is scattered as bits.
 function pooled(p,amounts,cx,cy,rx,ry,bits,layers={},order=[]){
-  const {milk, ...rest} = amounts||{};
+  const {milk, water, ...rest} = amounts||{};
+  if(water){ const w=rx*(.6+Math.min(1,water)*.3), h=ry*(.6+Math.min(1,water)*.25);
+    p.e(cx,cy+1,w,h,'#5fa9d6');p.e(cx,cy,w,h,'#8fcbea');p.e(cx-w*.6,cy+h*.5,w*.3,h*.3,'#8fcbea');p.r(cx-w*.5,cy-h*.45,w*.45,1,'#ffffff'); }
   if(milk){ const w=rx*(.6+Math.min(1,milk)*.3), h=ry*(.6+Math.min(1,milk)*.25);
     p.e(cx,cy+1,w,h,'#c9d3dc');p.e(cx,cy,w,h,'#f7f9fb');p.e(cx-w*.6,cy+h*.5,w*.3,h*.3,'#f7f9fb');p.r(cx-w*.5,cy-h*.45,w*.45,1,'#ffffff'); }
   const rank=name=>order.indexOf(name);
@@ -126,6 +129,7 @@ function openPot(p,k,cx){
   p.obj(o=>{o.r(8,cy-4,10,8,'#8f969f');o.r(78,cy-4,10,8,'#8f969f');o.e(cx,cy+6,33,18,'#8f969f');o.e(cx,cy,34,19,'#dfe5ea');});
   p.e(cx,cy,30,16,'#6f7a85');p.e(cx,cy+2,28,13,'#4d5560');
   const {onion, oil, ...stuff}=k.potStuff, s=k.stew, layers={};
+  if(s) delete stuff.water;   // stirred into the chili
   if(s) p.e(cx,cy+2,28,13,stewColor(s)); else if(oil) p.e(cx,cy+3,18,7,'#8a7a30');
   if(onion){ const rnd=seeded(61), col=k.soft<60?'#f6f0f8':k.soft<240?'#efe3c4':'#e3c88c';
     for(let i=0;i<Math.min(26,onion*(s?6:18));i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*.8,x=cx+Math.cos(a)*d*26,y=cy+2+Math.sin(a)*d*11;p.r(x,y,3,2,col);p.r(x,y+2,3,1,'#8a6a7a');} }
@@ -250,8 +254,9 @@ function bowlPicture(c,b){
   else if(b.eggs){ if(b.whisked){p.e(cx,23,29,7,'#ffd24a');p.r(cx-18,21,10,1,'#ffec8f');p.r(cx+6,26,12,1,'#eeb52c');}
     else { p.e(cx,23,28,7,'#fdf3d0'); for(let i=0;i<b.eggs;i++){const x=cx-18+(i%4)*12+(i>3?6:0),y=21+Math.floor(i/4)*3;p.e(x,y,4,2.5,'#ffb21f');p.r(x-2,y-1,2,1,'#ffe08a');} } }
   else if(b.milk) p.e(cx,23,27,6,'#ffffff');
-  const {'chocolate chips':chips, butter, sugar, ...loose}=b.extras, mound=b.creamed||(butter&&sugar);
+  const {'chocolate chips':chips, butter, sugar, water, ...loose}=b.extras, mound=b.creamed||(butter&&sugar);
   if(!flour) scatter(p,mound?loose:{...loose,...(butter?{butter}:{}),...(sugar?{sugar}:{})},EXTRA_COLOR,cx,23,24,5,2,8); if(!flour) scatter(p,b.spice,SPICE_COLOR,cx,23,26,5);
+  if(water&&!flour) p.e(cx,23,27,6,b.eggs||b.milk?'#cfe3d8':'#8fcbea');
   if(chips){   // a little pile on top, spread through once folded in
     const rnd=seeded(31), rx=b.folded?26:15, ry=b.folded?6:4;
     for(let i=0;i<Math.round(b.folded ? 4+chips*7 : 8+chips*16);i++){ const t=rnd()*6.28, d=Math.sqrt(rnd()), x=cx+Math.cos(t)*d*rx, y=22+Math.sin(t)*d*ry;
