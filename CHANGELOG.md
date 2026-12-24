@@ -1,5 +1,11 @@
 # Kitchen World changelog
 
+## 1.7.0 (2026-12-24)
+- New recipe: chocolate chip muffins, with a working oven and muffin tin.
+- New ingredients: vanilla and chocolate chips. Oil can now go in the bowl.
+- The oven beeps twice when it is preheated.
+- Recipe cards now sit three to a row.
+
 ## 1.6.1 (2026-12-23)
 - Settings is grouped into audio, shortcuts and other.
 - Removed a stray line on the fridge.

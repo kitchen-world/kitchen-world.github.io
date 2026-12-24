@@ -13,13 +13,13 @@ function findSong(i, way=1){
   for(let n=0;n<SONGS.length;n++){ const j = (i+n*way+SONGS.length*2)%SONGS.length; if(settings.songs[SONGS[j].file]) return j; }
   return -1;
 }
-let scores = load('cooking-scores', {eggs:[], pasta:[], pancakes:[], chili:[]});
+let scores = load('cooking-scores', {eggs:[], pasta:[], pancakes:[], chili:[], muffins:[]});
 const $ = id => document.getElementById(id);
 const btn = (a, label, on) => `<button data-a="${a}"${on?' class="on"':''}>${label}</button>`;
 // "plate it" only shows where there is food
 const hasFood = from => from==='pan' ? !!(k.eggs || k.butter || k.sauce || k.garlic || k.noodles || k.meat.pan || k.cakes.length || k.stack.length || any(k.loose) || any(k.looseSpice))
   : from==='pot' ? !!(k.meat.pot || k.stew || any(k.potStuff) || any(k.potSpice) || k.drained || (k.pot && k.pot.pasta))
-  : from==='bowl' && !bowlEmpty();
+  : from==='oven' ? !!k.tin : from==='bowl' && !bowlEmpty();
 const plateBtn = from => hasFood(from) ? `<button class="plate" data-a="plate:${from}">plate it</button>` : '';
 const box = (title, body) => `<div class="box"><h2>${title}</h2>${body}</div>`;
 const art = id => `<canvas id="${id}" class="art" width="96" height="56"></canvas>`;
@@ -29,8 +29,10 @@ const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 // Amounts read as kitchen fractions: 3/4, 1 1/2. Sixteenths are the smallest measure.
 const frac = v => { let n = Math.round(v*16), d = 16; const w = Math.floor(n/d); n %= d;
   while(n && n%2===0){ n/=2; d/=2; }
+  const t = Math.round(v*3);   // thirds of a cup
+  if(Math.abs(v*3-t)<0.001 && t%3) return `${t>3 ? Math.floor(t/3)+' ' : ''}${t%3}/3`;
   return n ? `${w ? w+' ' : ''}${n}/${d}` : `${w}`; };
-const list = o => Object.entries(o).map(([n,v])=> UNIT[n] ? `${n} ${frac(v)} ${UNIT[n]}` : `${n} ×${v}`).join(', ');
+const list = o => Object.entries(o).map(([n,v])=> n==='sugar' && v>=12 ? `sugar ${frac(v/48)} cup` : UNIT[n] ? `${n} ${frac(v)} ${UNIT[n]}` : `${n} ×${v}`).join(', ');
 const seasoning = sp => Object.entries(sp).map(([s,v])=>`${s} ${frac(v)} tsp`).join(', ');
 // What went into the pan, oldest first, so it can be drawn in that order.
 const lay = id => k.panOrder = [...(k.panOrder||[]).filter(x=>x!==id), id];
@@ -68,17 +70,18 @@ const potBox = () => box('POT', art('potpic') + '<div id="potlive"></div>'
   + (k.meat.pot ? btn('temp:pot','check temperature') : '') + plateBtn('pot') + btn('go:sink','to the sink') + (potFull() ? btn('emptypot','pour it out') : '') + heats('potheat', k.potHeat));
 
 const PANELS = {
-  bowl: () => box('MIXING BOWL', art('pic') + `<p>${bowlText()}</p>` + btn('whisk', k.bowl.extras.flour ? 'mix batter' : 'whisk') + (k.bowl.eggs ? btn('shell','fish out shell') : '') + (k.bowl.extras.flour ? btn('ladle','ladle into pan') : btn('pour','pour into pan')) + btn('pour:pot','pour into pot') + plateBtn('bowl') + btn('dump','empty into bin')),
+  bowl: () => box('MIXING BOWL', art('pic') + `<p>${bowlText()}</p>` + btn('whisk', k.bowl.extras.flour ? 'mix batter' : 'whisk') + (k.bowl.eggs ? btn('shell','fish out shell') : '') + (k.bowl.extras.flour ? (making('muffins') ? '' : btn('ladle','ladle into pan')) + (making('muffins') || k.bowl.extras['chocolate chips'] ? btn('scoop','scoop into muffin tin') : '') : btn('pour','pour into pan')) + btn('pour:pot','pour into pot') + plateBtn('bowl') + btn('dump','empty into bin')),
   stove: () => (k.panOut ? panBox().replace(/<\/div>$/, stowBtn('pan')+'</div>') : '') + (k.potOut ? potBox().replace(/<\/div>$/, stowBtn('pot')+'</div>') : '')
     + (k.panOut || k.potOut ? '' : box('STOVE', '<p>Nothing on the stove.</p>' + btn('go:cupboard','open the cupboard'))) + timerBox(),
   board: () => box('CUTTING BOARD', art('pic') + (k.board.length
       ? k.board.map((it,i)=>`<p>${it.chopped?(it.id==='garlic'?'Sliced ':'Diced '):'Whole '}${it.id} ${it.chopped ? ['bowl','pan','pot'].map(w=>btn(`move:${i}:${w}`,'to '+w)).join('') : btn('dice:'+i, it.id==='garlic'?'slice':'dice')}</p>`).join('') + btn('clear','sweep into bin')
       : '<p class="dim">Nothing on the board.</p>')),
   cupboard: () => box('CUPBOARD', art('pic') + ['pan','pot'].map(v=>btn('stow:'+v, (k[v+'Out']?'put away the ':'take out the ')+v)).join('')),
-  bin: () => box('BIN', '<p>Throw things away.</p>' + btn('dump','empty the bowl') + btn('bintoss','scrape the pan and stack') + btn('emptypot','empty the pot') + btn('clear','clear the board')),
+  bin: () => box('BIN', '<p>Throw things away.</p>' + btn('dump','empty the bowl') + btn('bintoss','scrape the pan and stack') + btn('emptypot','empty the pot') + btn('clear','clear the board') + (k.tin ? btn('dumptin','throw muffins out') : '')),
   sink: () => box('SINK', art('pic') + `<p id="washing">${k.wash ? '' : k.dirty ? 'The dishes are dirty.' : 'Ready when you are.'}</p>` + btn('wash','wash dishes')
     + btn('fill','fill the pot') + (making('pasta') || (k.pot && k.pot.pasta) ? btn('drain','drain the spaghetti') : '')),
-  oven: () => box('OVEN', '<p class="dim">The oven lights up when muffins arrive.</p>') + timerBox()
+  oven: () => box('OVEN', art('pic') + '<div id="ovenlive"></div>' + (k.tin ? btn(k.tin.in?'tinout':'tinin', k.tin.in?'take the tin out':'put the tin in') + btn('poke','toothpick test') + plateBtn('oven') + btn('dumptin','throw muffins out') : '')
+    + '<h2>TEMPERATURE</h2>' + ['off','350','375','400','425'].map(t=>btn('oventemp:'+t, t==='off'?t:t+'°F', t===k.oven)).join('')) + timerBox()
 };
 const WHERE = {bowl:'into the bowl', pan:'into the pan', board:'onto the cutting board', pot:'into the pot'};
 const item = id => `<button class="item${picked===id?' on':''}" data-a="pick:${id}" data-name="${id}"><img src="${sprite(id)}" alt="">${id}</button>`;
@@ -146,15 +149,16 @@ function soundscape(){
     noises[n]?.strength(duck);
   }
 }
-const LIQUID = ['milk','oil','crushed tomatoes'], drawer = x => x==='fridge' || x==='pantry';
+const LIQUID = ['milk','oil','vanilla','crushed tomatoes'], drawer = x => x==='fridge' || x==='pantry';
 // The sound a button makes: its own effect if the action has one, otherwise the click.
 function soundFor(name, args, changed, before){
   if(name==='go' && drawer(args[0])) return 'drawer';
   if(changed){
     if(name==='use') return args[0]==='egg' ? 'crack' : LIQUID.includes(args[0]) ? 'milk' : 'button';
     if(name==='stow') return 'panaway';
-    if(name==='ladle' || (name==='pour' && (before.bowl.eggs || before.bowl.milk))) return 'pour';
-    if(['toss','bintoss','dump','emptypot','clear'].includes(name)) return 'sweep';
+    if(name==='tinin' || name==='tinout') return 'panaway';
+    if(name==='ladle' || name==='scoop' || (name==='pour' && (before.bowl.eggs || before.bowl.milk || before.bowl.extras.oil || before.bowl.extras.vanilla))) return 'pour';
+    if(['toss','bintoss','dump','emptypot','clear','dumptin'].includes(name)) return 'sweep';
     if(name==='sp') return 'season';
     if(name==='dice') return 'chop';
     if(name==='fill' || name==='wash') return 'faucet';
@@ -185,6 +189,12 @@ function live(){
         list(k.potStuff), seasoning(k.potSpice), pot && pot.pasta ? tasted : '', k.drained ? 'The spaghetti is drained and waiting.' : '']);
       potPicture($('potpic'), k);
     }
+  }
+  if(station==='oven'){
+    fill('ovenlive', [k.oven==='off' ? 'The oven is off.' : k.ovenT < +k.oven-10 ? `Preheating: ${Math.round(k.ovenT)}°F of ${k.oven}°F.` : `The oven is at ${k.oven}°F.`,
+      k.tin ? `${k.tin.cups} muffins ${k.tin.in?'in the oven':'in the tin, on the counter'}. ${muffinLook(k.tin)}` : 'No muffin tin yet. Make batter in the bowl.',
+      smoking(k) && k.tin ? '<b style="color:var(--warn)">SMOKE!</b>' : '']);
+    ovenPicture($('pic'), k);
   }
   if($('lcd')) clockPicture($('lcd'), k.timer);
   if(station==='sink'){ sinkPicture($('pic'), k); if(k.wash) $('washing').textContent = `Scrubbing... ${k.wash}s`; }
@@ -219,6 +229,7 @@ function finished(id){
   if(id==='eggs') d.eggs = {n:3, bottom:85, top:85, brown:0, whisked:true, shell:0, spice:{pepper:0.06}, extras:{}};
   if(id==='pasta'){ d.sauce = {cook:500, scorch:0, pasta:{boxes:1}}; d.loose = {basil:1, cheese:1}; }
   if(id==='pancakes') d.stack = Array(6).fill({a:120, b:120, flips:1});
+  if(id==='muffins') d.tin = {inside:1800, brown:1800, cups:12, batter:{extras:{'chocolate chips':1}}};
   if(id==='chili'){ d.stew = {cook:2400}; d.meat.pot = {n:1, cook:150}; d.potStuff = {'kidney beans':1}; }
   return foodIcon(d);
 }
@@ -227,7 +238,7 @@ function tracker(id){
   return `<p class="scores">${all.length ? `Best ${Math.max(...all)}/10 · made ${all.length}×<br>Last: ${all.slice(-5).reverse().join(', ')}` : 'No scores yet.'}</p>`;
 }
 // Scrambled eggs come first; an 8/10 on them opens spaghetti and pancakes; an 8/10 on spaghetti opens chili.
-const NEEDS = {pasta:'eggs', pancakes:'eggs', chili:'pasta'};
+const NEEDS = {pasta:'eggs', pancakes:'eggs', chili:'pasta', muffins:'pancakes'};
 const unlocked = id => !NEEDS[id] || scores[NEEDS[id]].some(n=>n>=8);
 const openCount = () => RECIPES.filter(r=>unlocked(r.id)).length;
 // Not cooking: just the dish panels, and the basics of the one you click.
@@ -238,7 +249,8 @@ function drawRecipe(){
   $('recipe').innerHTML = btn('recipe','close ✕') + (!cooking
     ? '<h2>RECIPES</h2><div class="cards">' + RECIPES.map((x,i)=>`<button data-a="choose:${i}"${unlocked(x.id) ? (i===recipeAt?' class="on"':'') : ' class="locked" disabled'}><img class="thumb" src="${finished(x.id)}" alt="">${unlocked(x.id) ? x.name : '🔒 '+x.name}</button>`).join('') + '</div>'
       + (!unlocked('pasta') ? '<p class="dim">Score 8/10 on scrambled eggs to unlock spaghetti and pancakes.</p>'
-        : !unlocked('chili') ? '<p class="dim">Score 8/10 on tomato garlic spaghetti to unlock chili.</p>' : '') + basics
+        : !unlocked('chili') ? '<p class="dim">Score 8/10 on tomato garlic spaghetti to unlock chili.</p>' : '')
+      + (unlocked('pasta') && !unlocked('muffins') ? '<p class="dim">Score 8/10 on pancakes to unlock muffins.</p>' : '') + basics
     : basics + `<h2>YOU NEED</h2><ul class="need">${r.need.map(([i,t])=>`<li><img src="${sprite(i)}" alt="">${t}</li>`).join('')}</ul>`
       + `<h2>METHOD</h2><ol>${r.steps.map(t=>`<li>${t}</li>`).join('')}</ol>`
       + (r.sources.length ? '<h2>BASED ON</h2>' + r.sources.map(([t,u])=>`<p><a href="${u}" target="_blank" rel="noopener">${t}</a></p>`).join('') : ''));
@@ -252,7 +264,7 @@ function crack(b){
 
 const DO = {
   wash: () => {
-    const b = k.bowl, food = panFull() || potFull() || k.drained || k.stack.length || k.board.length || b.eggs || b.milk || any(b.extras) || any(b.spice);
+    const b = k.bowl, food = k.tin || panFull() || potFull() || k.drained || k.stack.length || k.board.length || b.eggs || b.milk || any(b.extras) || any(b.spice);
     if(food && !k.dirty) return say('Toss the food in the pan, pot, bowl and board first.');
     wash(k); say('Washing up...'); },
   go: s => { if(s==='clock') shelf = s; else if(SHELVES[s]){ shelf = s; picked = null; query = ''; say(''); } else station = s; },
@@ -264,7 +276,7 @@ const DO = {
     // set out only what the dish needs
     k.panOut = true;
     if(id==='pasta' || id==='chili') k.potOut = true; else if(!potFull()){ k.potOut = false; k.potHeat = 'off'; }
-    if(id==='chili' && !panFull()){ k.panOut = false; k.heat = 'off'; }
+    if((id==='chili' || id==='muffins') && !panFull()){ k.panOut = false; k.heat = 'off'; }
     say('Recipe started. Press R to read it.'); },
   measure: a => { measure[picked] = a; },
   ladle: () => {
@@ -274,6 +286,16 @@ const DO = {
     if(k.eggs || k.sauce) return say('The pan is busy.');
     if(k.cakes.length>=3) return say('The pan is full.');
     ladle(k); station = 'stove'; say('A ladle of batter. Hiss.'); },
+  scoop: () => {
+    if(k.tin) return say('The muffin tin is already full.');
+    if(!k.bowl.extras.flour) return say('There is no batter in the bowl.');
+    if(!k.bowl.milk && !k.bowl.eggs) return say('That is dry flour. Add the wet ingredients.');
+    scoop(k); station = 'oven'; say(`Batter scooped into ${k.tin.cups} muffin cups.`); },
+  oventemp: t => { k.oven = t; say(t==='off' ? 'Oven off.' : `Oven set to ${t}°F.`); },
+  tinin: () => { if(!k.tin) return; k.tin.in = true; if(k.tin.inside<60) k.tin.cold = k.ovenT<405; say('The tin goes in.'); },
+  tinout: () => { if(!k.tin) return; k.tin.in = false; say('Muffins out of the oven.'); },
+  poke: () => { if(k.tin) say('The toothpick ' + toothpick(k.tin)); },
+  dumptin: () => { k.tin = null; say('Muffins into the bin.'); },
   flip: () => { k.cakes.forEach(c=>c.flips++); say('Flip!'); },
   lift: () => { k.stack.push(...k.cakes); k.cakes = []; say(`${k.stack.length} on the stack.`); },
   quit: () => { k.recipe = null; say('Back to free cooking.'); },
@@ -308,6 +330,11 @@ const DO = {
   splash: () => { k.sauce.pasta.splash = true; say('A splash of pasta water. The sauce clings.'); },
   set: () => { const n = Math.min(5999, Math.max(0, Math.round((+$('tm').value||0)*60 + (+$('ts').value||0)))); k.timer = n; k.running = false; say(`Timer set to ${mmss(n)}.`); },
   use: (id, where, fixed) => {
+    // chips onto pancakes that haven't been flipped sit right on top of them
+    if(id==='chocolate chips' && where==='pan' && k.cakes.length){
+      const fresh = k.cakes.filter(c=>!c.flips && !c.chips);
+      if(!fresh.length) return say(k.cakes.some(c=>c.chips) ? 'These already have chips.' : 'Too late, these are already flipped.');
+      fresh.forEach(c=>c.chips = true); return say('Chocolate chips dotted over the pancakes.'); }
     if(where==='board'){ if(k.board.length>=6) return say('The board is full.'); k.board.push({id, chopped:false}); return say(`A ${id} goes on the board. Now on it: ${id} ×${k.board.filter(x=>x.id===id).length}.`); }
     if(where!=='bowl' && !k[where+'Out']) return say(`Take the ${where} out of the cupboard first.`);
     if(id==='egg' && where==='bowl'){ if(k.bowl.eggs>=12) return say('The bowl is full.'); return crack(k.bowl); }
@@ -323,7 +350,7 @@ const DO = {
     const sizes = MEASURES[id], size = sizes && (fixed ? '1 tbsp' : measure[id] || Object.keys(sizes)[0]), q = sizes ? sizes[size] : 1;
     if(where==='bowl') k.bowl.portions = null;
     if(id==='milk' && where==='bowl') k.bowl.milk += q;
-    else if((id==='butter'||id==='oil') && where==='pan') for(let i=0;i<q;i++) addFat(k, id);
+    else if((id==='butter'||id==='oil') && where==='pan') for(let i=0;i<Math.round(q);i++) addFat(k, id);
     else if(id==='pasta' && where==='pot' && k.pot) dropPasta(1);
     else if(id==='crushed tomatoes' && where==='pan' && !k.eggs){
       if(k.sauce) k.sauce.cans++; else k.sauce = {cook:0, scorch:0, sinceStir:0, stirs:0, cans:1, pasta:k.noodles ? {...k.noodles, splash:false} : null};
@@ -393,19 +420,24 @@ const DO = {
       Object.assign(loose, k.bowl.extras, k.bowl.milk ? {milk:k.bowl.milk} : {}); Object.assign(spice, k.bowl.spice); eggs = k.bowl.eggs;
     }
     const id = k.recipe, r = RECIPES.find(x=>x.id===id);
-    const ready = id==='chili' ? from==='pot' && (k.stew || k.meat.pot)
+    const ready = id==='muffins' ? from==='oven' && k.tin
+      : id==='chili' ? from==='pot' && (k.stew || k.meat.pot)
       : from==='pan' && (id==='eggs' ? k.eggs : id==='pancakes' ? k.cakes.length||k.stack.length : id==='pasta' ? k.sauce : false);
-    const result = !ready ? null : id==='eggs' ? scoreEggs(k.eggs, k.butter) : id==='pasta' ? scorePasta(k) : id==='chili' ? scoreChili(k) : scorePancakes(k);
-    const notes = result ? result.notes : [from==='pan' && k.eggs && eggLook(k.eggs), from==='pan' && k.sauce && sauceLook(k.sauce), from==='pot' && k.stew && stewLook(k.stew, k.potT), from!=='bowl' && k.meat[from] && beefLook(k.meat[from], 0),
+    const result = !ready ? null : id==='eggs' ? scoreEggs(k.eggs, k.butter) : id==='pasta' ? scorePasta(k) : id==='chili' ? scoreChili(k) : id==='muffins' ? scoreMuffins(k.tin) : scorePancakes(k);
+    const stack = [...k.stack, ...k.cakes];
+    if(result && id==='pancakes' && stack.length && stack.every(c=>c.chips)){ result.score++; result.notes.push('Secret bonus: chocolate chips! +1'); }
+    const notes = result ? result.notes : [from==='pan' && k.eggs && eggLook(k.eggs), from==='pan' && k.sauce && sauceLook(k.sauce), from==='pot' && k.stew && stewLook(k.stew, k.potT), from==='oven' && muffinLook(k.tin), (from==='pan'||from==='pot') && k.meat[from] && beefLook(k.meat[from], 0),
       id ? 'Not your recipe dish yet, so no score.' : 'Free cooking: start a recipe to get a score.'].filter(Boolean);
-    if(from!=='pan'){
+    if(from==='oven') plate.tin = k.tin;
+    else if(from!=='pan'){
       Object.assign(plate, {loose, looseSpice:spice, noodles});
       if(from==='pot') Object.assign(plate, {stew:k.stew, meat:{pan:null, pot:k.meat.pot}, potStuff:loose});
       if(eggs) plate.eggs = {n:eggs, bottom:0, top:0, brown:0, whisked:k.bowl.whisked, shell:0, spice, extras:loose};
     }
-    const picture = dishPicture(from==='pan' ? {...k, stew:null, meat:{pan:k.meat.pan, pot:null}} : plate);
+    const picture = dishPicture(from==='pan' ? {...k, tin:null, stew:null, meat:{pan:k.meat.pan, pot:null}} : plate);
     if(from==='pan') Object.assign(k, {eggs:null, butter:null, sauce:null, noodles:null, garlic:null, loose:{}, looseSpice:{}, cup:false, cakes:[], stack:[], heat:'off'}), k.meat.pan = null;
     else if(from==='pot') Object.assign(k, {pot:null, potStuff:{}, potSpice:{}, drained:null, potHeat:'off', stew:null, soft:0, char:{since:0, burn:0, stirs:0}}), k.meat.pot = null;
+    else if(from==='oven'){ k.tin = null; k.oven = 'off'; }
     else k.bowl = newBowl();
     k.dirty = true;
     const before = openCount();
@@ -441,10 +473,12 @@ function dropPasta(n){
   q.boxes += n; if(k.pot.temp<99) q.cold = true;
   k.pot.temp = Math.max(ROOM, k.pot.temp-6);
 }
-const COOKING = ['temp','ladle','flip','lift','use','pour','sp','move','dice','whisk','stir','fill','drain','potstir','save','tossin','splash'];
+const COOKING = ['temp','ladle','flip','lift','use','pour','sp','move','dice','whisk','stir','fill','drain','potstir','save','tossin','splash','scoop','tinin','tinout','poke'];
+// two beeps once the oven is up to temperature
+function chime(){ if(!k.chime) return; k.chime = false; SFX.play('beep'); say('BEEP BEEP! The oven is preheated.'); }
 function act(name, args=[]){
   const before = JSON.stringify(k), open = shelf;
-  if(k.wash && [...COOKING,'toss','bintoss','dump','clear','shell','heat','potheat','emptypot','wash','stow','plate'].includes(name)) say('Still washing up...');
+  if(k.wash && [...COOKING,'toss','bintoss','dump','clear','shell','heat','potheat','emptypot','wash','stow','plate','oventemp','dumptin'].includes(name)) say('Still washing up...');
   else if(settings.cleanup && k.dirty && COOKING.includes(name)) say('Those dishes are dirty. Wash them at the sink first.');
   else DO[name](...args);
   let sound = soundFor(name, args, JSON.stringify(k)!==before, JSON.parse(before));
@@ -454,6 +488,7 @@ function act(name, args=[]){
   else SFX.play(sound, SFX.level(sound), name==='fill' && sound==='faucet' ? 3 : undefined);
   const graded = name==='plate' && JSON.parse(before).recipe && !k.recipe;   // a scored dish can't be undone
   if(name!=='undo' && !graded && JSON.stringify(k)!==before){ history.push(before); if(history.length>30) history.shift(); }
+  chime();
   render();
 }
 document.addEventListener('click', ev => {
@@ -546,6 +581,7 @@ setInterval(() => {
   const running = k.running, washing = k.wash;
   if(step(k)==='ding'){ say('DING! Timer done.'); SFX.play('ding'); }
   if(washing && !k.wash) say('All clean.');
+  chime();
   if((running && !k.running) || (washing && !k.wash)) render(); else live();
 }, 1000);
 render();

@@ -3,19 +3,23 @@ const AMOUNTS = {'pinch':1/16, '1/4 tsp':1/4, '1 tsp':1, '1 tbsp':3};
 // What each shelf holds, and where each ingredient can go.
 const SHELVES = {
   fridge:['egg','butter','milk','cheese','tomato','basil','ground beef'],
-  pantry:['oil','pasta','crushed tomatoes','garlic','onion','bread','rice','flour','sugar','baking powder','kidney beans'],
+  pantry:['oil','pasta','crushed tomatoes','garlic','onion','bread','rice','flour','sugar','baking powder','kidney beans',
+    'vanilla','chocolate chips'],
   spices:SPICES
 };
 const COOK = ['pan','pot'], MIX = ['bowl','pan','pot'];
 // Ingredients you measure out: cups for flour and milk, spoons for the rest.
 const MEASURES = {
-  butter:{'1 tbsp':1,'2 tbsp':2},
+  butter:{'1 tbsp':1,'2 tbsp':2,'1/2 cup':8},
   flour:{'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1}, milk:{'splash':1/16,'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1},
-  sugar:{'1 tsp':1,'1 tbsp':3}, 'baking powder':{'1 tsp':1,'1 tbsp':3}
+  sugar:{'1 tsp':1,'1 tbsp':3,'1/2 cup':24,'1 cup':48},
+  vanilla:{'1 tsp':1}, 'chocolate chips':{'1/4 cup':0.25,'1/2 cup':0.5,'1 cup':1}, 'baking powder':{'1 tsp':1,'1 tbsp':3}
 };
-const UNIT = {butter:'tbsp', flour:'cup', milk:'cup', sugar:'tsp', 'baking powder':'tsp'};
-const USES = {egg:MIX, milk:MIX, cheese:MIX, basil:MIX, butter:MIX, oil:COOK, pasta:COOK, 'crushed tomatoes':COOK,
-  bread:COOK, rice:COOK, flour:MIX, sugar:MIX, 'baking powder':MIX, tomato:['board'], onion:['board'], garlic:['board'], 'ground beef':COOK, 'kidney beans':COOK};
+const UNIT = {butter:'tbsp', flour:'cup', milk:'cup', sugar:'tsp', 'baking powder':'tsp',
+  vanilla:'tsp', 'chocolate chips':'cup'};
+const USES = {egg:MIX, milk:MIX, cheese:MIX, basil:MIX, butter:MIX, oil:MIX, pasta:COOK, 'crushed tomatoes':COOK,
+  bread:COOK, rice:COOK, flour:MIX, sugar:MIX, 'baking powder':MIX, tomato:['board'], onion:['board'], garlic:['board'], 'ground beef':COOK, 'kidney beans':COOK,
+  vanilla:['bowl'], 'chocolate chips':MIX};
 const RECIPES = [{
   id:'eggs', name:'Scrambled eggs', icon:'egg', info:'1-2 people · about 5 min · easy',
   need:[['egg','3 eggs'],['butter','1 tbsp butter'],['salt','a pinch of salt (up to 1/4 tsp)'],['pepper','a pinch of pepper'],['milk','a splash of milk']],
@@ -59,4 +63,13 @@ const RECIPES = [{
     'Add the kidney beans and crushed tomatoes.','Turn the heat to low and simmer 35 to 45 minutes, stirring now and then.','Plate from the pot.'],
   sources:[['Food Network: classic chili (halved and simplified)','https://www.foodnetwork.com/recipes/food-network-kitchen/classic-chili-5592914'],
     ['USDA: safe minimum temperatures','https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart']]
+},{
+  id:'muffins', name:'Chocolate chip muffins', icon:'chocolate chips', info:'12 muffins · about 40 min · easy',
+  need:[['flour','2 cups flour'],['sugar','1 cup sugar'],['baking powder','2 tsp baking powder'],['vanilla','1 tsp vanilla'],['chocolate chips','1 cup chocolate chips'],
+    ['salt','1/2 tsp salt'],['butter','1/2 cup butter'],['milk','1/2 cup milk'],['egg','2 eggs']],
+  steps:['Set the oven to 425°F. It beeps twice when preheated.',
+    'Put the flour, sugar, baking powder, vanilla and chocolate chips in the bowl.','Add the salt.','Add the butter, milk and eggs.',
+    'Mix once, until just combined. Do not overmix.','Scoop the batter into the muffin tin.',
+    'Bake at 425°F for 7 minutes.','Without taking them out, turn the oven down to 350°F and bake 13 to 18 minutes more, until a toothpick comes out clean.','Take them out and plate.'],
+  sources:[['The Stay At Home Chef: chocolate chip muffins','https://thestayathomechef.com/chocolate-chip-muffins/']]
 }];

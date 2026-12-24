@@ -81,3 +81,4 @@ button.plate:hover{background:#ffc21f}
 .settings>h2:first-child{text-decoration:underline;text-underline-offset:4px}
 .settings>h2:not(:first-child){margin-top:18px}.settings>h2.other:not(:first-child){margin-top:28px}
 .settings h2+p.dim{margin-top:2px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr)}

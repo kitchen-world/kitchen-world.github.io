@@ -5,7 +5,7 @@ function newKitchen(){
   return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false, wash:0, dirty:false,
     pot:null, potHeat:'off', garlic:null, sauce:null, noodles:null, drained:null, cup:false,
     meat:{pan:null, pot:null}, stew:null, potT:ROOM, soft:0, char:{since:0, burn:0, stirs:0},
-    recipe:null, panOut:true, potOut:true, potStuff:{}, potSpice:{}, cakes:[], stack:[]};
+    oven:'off', ovenT:70, ready:null, chime:false, tin:null, recipe:null, panOut:true, potOut:true, potStuff:{}, potSpice:{}, cakes:[], stack:[]};
 }
 function newBowl(){ return {eggs:0, shell:0, milk:0, mixed:0, portions:null, whisked:false, spice:{}, extras:{}}; }
 
@@ -27,8 +27,8 @@ function stir(k){
   const e = k.eggs; if(!e) return;
   e.bottom = e.top = (e.bottom+e.top)/2; e.sinceStir = 0; e.stirs++;
 }
-function wash(k){ k.wash = 5; k.heat = 'off'; k.potHeat = 'off'; }
-function finishWash(k){ Object.assign(k, {bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, noodles:null, drained:null, cup:false, potStuff:{}, potSpice:{}, cakes:[], stack:[], meat:{pan:null, pot:null}, stew:null, potT:ROOM, soft:0, char:{since:0, burn:0, stirs:0}}); }
+function wash(k){ k.wash = 5; k.heat = 'off'; k.potHeat = 'off'; k.oven = 'off'; }
+function finishWash(k){ Object.assign(k, {tin:null, bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, noodles:null, drained:null, cup:false, potStuff:{}, potSpice:{}, cakes:[], stack:[], meat:{pan:null, pot:null}, stew:null, potT:ROOM, soft:0, char:{since:0, burn:0, stirs:0}}); }
 // Advance one second.
 function step(k){
   if(k.wash && !--k.wash) finishWash(k);
@@ -54,7 +54,51 @@ function step(k){
   for(const c of k.cakes){ c[c.flips%2 ? 'b' : 'a'] += sear; c.inside += Math.min(1, sear); if(k.heat==='high') c.hot = true; }
   stepPasta(k);
   stepChili(k);
+  stepOven(k);
   if(k.running){ k.timer--; if(k.timer<=0){ k.timer=0; k.running=false; return 'ding'; } }
+}
+
+// The oven is in Fahrenheit. The inside of a muffin and its crust cook at different speeds.
+function stepOven(k){
+  const target = k.oven==='off' ? 70 : +k.oven, t = k.tin;
+  k.ovenT += (target-k.ovenT)/(target>k.ovenT ? 100 : 200);
+  if(k.oven==='off') k.ready = null;
+  else if(k.ready!==k.oven && Math.abs(k.ovenT-k.oven)<=10){ k.ready = k.oven; k.chime = !(t && t.in); }   // no beep when you turn it down mid-bake
+  if(t && t.in){ t.inside += Math.max(0, k.ovenT-250)/100; t.brown += Math.max(0, k.ovenT-300)/62;
+    // the recipe starts hot at 425, then finishes at 350
+    if(k.oven==='425' && !t.lowered) t.high++; else if(k.oven==='350' && t.high) t.lowered = true; else if(k.oven!=='off') t.wrong = true; }
+}
+const muffinColor = v => v<400 ? '#f6e6b8' : v<1100 ? '#efd089' : v<1600 ? '#e3b25c' : v<=2100 ? '#c98a3e' : v<=2500 ? '#8a5322' : '#3a2012';
+const muffinLook = t => t.brown<400 ? 'The muffins are flat, pale batter.' : t.brown<1100 ? 'The muffins are rising, still pale.' : t.brown<1600 ? 'Domed tops, just turning golden.' : t.brown<=2100 ? 'Golden brown and smelling wonderful.' : t.brown<=2500 ? 'The tops are getting dark.' : 'The muffins are burning!';
+const toothpick = t => t.inside<1200 ? 'comes out covered in wet batter.' : t.inside<1650 ? 'comes out with sticky, wet crumbs.' : t.inside<=2100 ? 'comes out clean, with a moist crumb or two.' : 'comes out bone dry.';
+// The more flour, the more batter: the recipe's 2 cups fills twelve.
+function scoop(k){
+  const b = k.bowl;
+  k.tin = {inside:0, brown:0, in:false, cold:false, wrong:false, high:0, lowered:false, cups:Math.max(1, Math.min(12, Math.round((b.extras.flour||0)*6))),
+    batter:{extras:{...b.extras}, spice:{...b.spice}, milk:b.milk, eggs:b.eggs, mixed:b.mixed, shell:b.shell}};
+  k.bowl = newBowl();
+}
+function scoreMuffins(t){
+  const {notes, lose, result} = grader(), {extras:x, spice, milk, eggs, mixed, shell} = t.batter;
+  const want = (have, need, note) => { if(Math.abs((have||0)-need)>0.01) lose(10, `Recipe: ${note}`); };
+  want(x.flour, 2, '2 cups of flour'); want(x.sugar, 48, '1 cup of sugar'); want(x['baking powder'], 2, '2 tsp of baking powder');
+  want(spice.salt, 0.5, '1/2 tsp of salt'); want(milk, 0.5, '1/2 cup of milk'); want(eggs, 2, '2 eggs'); want(x.vanilla, 1, '1 tsp of vanilla');
+  want(x['chocolate chips'], 1, '1 cup of chocolate chips');
+  const butter = x.butter||0;   // extra is fine, up to 4 tbsp more than the recipe
+  if(butter<8) lose(10, 'Recipe: 1/2 cup of butter'); else if(butter>12) lose(10, 'Recipe: more than 4 tbsp of extra butter');
+  const listed = ['flour','sugar','baking powder','butter','vanilla','chocolate chips'];
+  if(Object.keys(x).some(n=>!listed.includes(n)) || Object.keys(spice).some(n=>n!=='salt')) lose(10, 'Recipe: something extra in the batter');
+  if(!mixed) lose(10, 'Batter: not mixed'); else if(mixed>1) lose(10, 'Batter: overmixed, so the muffins are tough');
+  if(shell) lose(15, 'Crunch: eggshell!');
+  if(t.cold) lose(10, 'Oven: not preheated');
+  if(t.wrong || !t.lowered || t.high<360 || t.high>480) lose(10, 'Oven: 425°F for 7 minutes, then 350°F');
+  if(t.inside<1400) lose(40, 'Doneness: raw in the middle');
+  else if(t.inside<1650) lose(15, 'Doneness: underbaked');
+  else if(t.inside>2500) lose(30, 'Doneness: dried out');
+  else if(t.inside>2100) lose(15, 'Doneness: a bit dry');
+  if(t.brown>2500) lose(30, 'Colour: burnt'); else if(t.brown>2100) lose(10, 'Colour: too dark');
+  if(!notes.length) notes.push('Domed, golden and full of chocolate');
+  return result();
 }
 
 // Ground beef browns in either vessel. A pot without water gets hot like the pan, for chili.
@@ -185,7 +229,7 @@ function addFat(k, kind){
   f.melt = (f.melt*n + (kind==='oil' ? 1 : 0))/(n+1); f.brown = f.brown*n/(n+1); f[kind]++;
 }
 const butterBurnt = k => k.butter && k.butter.brown>25;
-function smoking(k){ return !!(k.cakes.some(c=>Math.max(c.a,c.b)>200) || (k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k) || k.char.burn>8 || (k.meat.pan && k.meat.pan.burn>8)); }
+function smoking(k){ return !!((k.tin && k.tin.in && k.tin.brown>2500) || k.cakes.some(c=>Math.max(c.a,c.b)>200) || (k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k) || k.char.burn>8 || (k.meat.pan && k.meat.pan.burn>8)); }
 
 function eggLook(e){
   const avg = (e.bottom+e.top)/2;

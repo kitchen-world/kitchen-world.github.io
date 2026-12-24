@@ -48,10 +48,19 @@ const SFX = (() => {
       o.connect(g); o.start(t); o.stop(t+len+0.02);
     });
   }
+  function beep(vol){
+    [0, 0.22].forEach(at => {
+      const t = ctx.currentTime+0.01+at, o = ctx.createOscillator(), g = channel(0.0001);
+      o.type = 'square'; o.frequency.value = 1568;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08*vol*vol+0.0001, t+0.005); g.gain.setValueAtTime(0.08*vol*vol+0.0001, t+0.11); g.gain.exponentialRampToValueAtTime(0.0001, t+0.14);
+      o.connect(g); o.start(t); o.stop(t+0.16);
+    });
+  }
   // One-off sound. Playing it again cuts the last one off; "seconds" shortens it with a fade.
   function play(name, vol=level(name), seconds, rate=1){
     wake();
     if(name==='jingle') return jingle(vol);
+    if(name==='beep') return beep(vol);
     if(!buffers[name]) return;
     shots[name]?.stop();
     const g = channel(gainFor(name, vol)), s = shots[name] = source(name, g, false); s.playbackRate.value = rate; s.start();
