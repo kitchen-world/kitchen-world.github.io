@@ -261,7 +261,8 @@ function butterLook(k){
   return b.melt<0.2 ? 'A cold lump of butter.' : b.melt<1 ? 'Butter is melting.' : 'Butter is melted and foaming.';
 }
 function sound(k){
-  if(!k.eggs && !k.butter && !k.sauce && !k.cakes.length) return k.panT>100 ? 'The empty pan is hot.' : '';
+  const bare = !(k.eggs || k.butter || k.sauce || k.garlic || k.noodles || k.meat.pan || k.cakes.length || Object.keys(k.loose).length || Object.keys(k.looseSpice).length);
+  if(bare) return k.panT>100 ? 'The empty pan is hot.' : '';
   return k.panT<80 ? 'Quiet.' : k.panT<130 ? 'A gentle hiss.' : k.panT<190 ? 'Steady sizzle.' : 'Loud, angry spitting!';
 }
 

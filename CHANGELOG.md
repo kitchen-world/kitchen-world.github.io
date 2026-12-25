@@ -1,5 +1,10 @@
 # Kitchen World changelog
 
+## 1.9.1 (2026-12-24)
+- Esc closes a shelf before the dashboard behind it.
+- A pan with food in it is no longer called empty.
+- Dishes holding only liquids can be washed, and the sink says which ones to empty.
+
 ## 1.9.0 (2026-12-24)
 - Get measured water from the sink.
 - Chili now takes a cup of water.

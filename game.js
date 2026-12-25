@@ -42,6 +42,17 @@ const any = o => Object.keys(o).length > 0;
 const panFull = () => !!(k.eggs || k.butter || k.sauce || k.garlic || k.noodles || k.meat.pan || any(k.loose) || any(k.looseSpice) || k.cakes.length);
 const potFull = () => !!(k.pot || k.meat.pot || k.stew || any(k.potStuff) || any(k.potSpice));
 const making = id => k.recipe===id;
+// Which dishes still have food in them. Seasoning counts unless it is dissolved in a liquid.
+const RUNNY = ['water','milk','oil','vanilla'];
+function withFood(){
+  const b = k.bowl, solid = o => Object.keys(o).some(n=>!RUNNY.includes(n));
+  return [
+    ['pan', k.eggs || k.sauce || k.garlic || k.noodles || k.meat.pan || k.cakes.length || solid(k.loose) || (k.butter && k.butter.butter) || (any(k.looseSpice) && !any(k.loose) && !k.butter)],
+    ['pot', k.meat.pot || k.stew || k.drained || (k.pot && k.pot.pasta) || solid(k.potStuff) || (any(k.potSpice) && !k.pot && !any(k.potStuff))],
+    ['bowl', b.eggs || solid(b.extras) || (any(b.spice) && !b.milk && !any(b.extras))],
+    ['cutting board', k.board.length], ['muffin tin', k.tin], ['pancake stack', k.stack.length]
+  ].filter(([,full])=>full).map(([name])=>name);
+}
 const bowlEmpty = () => { const b = k.bowl; return !b.eggs && !b.milk && !any(b.extras) && !any(b.spice); };
 // Where loose ingredients collect for each vessel.
 const heap = where => where==='bowl' ? k.bowl.extras : where==='pot' ? k.potStuff : k.eggs ? k.eggs.extras : k.loose;
@@ -274,9 +285,10 @@ function crack(b){
 }
 
 const DO = {
+  // Liquids can go straight down the drain; food has to be emptied first.
   wash: () => {
-    const b = k.bowl, food = k.tin || panFull() || potFull() || k.drained || k.stack.length || k.board.length || b.eggs || b.milk || any(b.extras) || any(b.spice);
-    if(food && !k.dirty) return say('Toss the food in the pan, pot, bowl and board first.');
+    const left = withFood();
+    if(left.length && !k.dirty) return say(`Empty the ${left.length>1 ? left.slice(0,-1).join(', ')+' and '+left.at(-1) : left[0]} first.`);
     wash(k); say('Washing up...'); },
   go: s => { if(s==='clock') shelf = s; else if(SHELVES[s]){ shelf = s; picked = null; query = ''; say(''); } else { station = s; if(s==='sink') picked = null; } },
   pick: id => { picked = id; say(''); },
@@ -558,7 +570,10 @@ document.addEventListener('input', ev => {
 // N asks to reset. Cmd/Ctrl with comma: settings, Z: undo.
 document.addEventListener('keydown', ev => {
   const command = ev.metaKey || ev.ctrlKey, key = ev.key.toLowerCase(), t = ev.target;
-  if(ev.key==='Escape'){ if(!ev.repeat) SFX.play(drawer(shelf) ? 'drawer' : 'button'); $('card').hidden = true; shelf = null; station = null; say(''); scrollTo(0,0); render(); }
+  if(ev.key==='Escape'){ if(!ev.repeat) SFX.play(drawer(shelf) ? 'drawer' : 'button');
+    // a shelf or pop-up over a station closes first; the next press leaves the station
+    if(shelf && station && $('card').hidden){ shelf = null; say(''); render(); }
+    else { $('card').hidden = true; shelf = null; station = null; say(''); scrollTo(0,0); render(); } }
   else if(command){
     if(key===','){ ev.preventDefault(); $('recipe').hidden = true; act('settings'); }
     else if(key==='z' && !ev.shiftKey && !(t.tagName==='INPUT' && !['checkbox','range'].includes(t.type) && t.value)){ ev.preventDefault(); act('undo'); }
