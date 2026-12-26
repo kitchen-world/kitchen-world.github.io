@@ -92,10 +92,9 @@ ul.checks{list-style:none;padding-left:0}.checks label{display:flex;gap:8px;alig
 .log{max-width:640px}.log>h2{font-size:18px;text-decoration:underline;text-underline-offset:4px}.log .box{margin:0 0 14px;box-shadow:3px 3px 0 var(--ink)}.log ul{margin:0;padding-left:18px;list-style:square}
 #log{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg)}
 /* controller highlight and TV mode */
-.pad{outline:4px solid #ffc400!important;outline-offset:1px}
-.item.pad{outline-offset:-4px}   /* drawn inside, so its bottom edge lies over the shelf */
-button.plate.pad{outline-offset:3px}
-.spot.pad span{background:var(--hi)}
+.pad,button.pad,.item.pad,button.item.pad{background:#d2d2d2!important;color:var(--ink)!important}
+.spot.pad{background:#c8c8c8a0!important}.spot.pad span{background:#d2d2d2}
+input.pad{box-shadow:0 0 0 5px #d2d2d2;border-radius:2px}
 #padhint{display:none}
 body.tv{overflow:hidden;--dh:46vh}
 body.tv main{max-width:min(100%,calc((100vh - var(--top) - 70px)*240/112));padding:8px}
@@ -104,7 +103,7 @@ body.tv #padhint{display:block;margin:0;font-size:12px;text-align:center}
 body.tv:not(.dash) #panel{display:none}
 body.tv .spot span{font-size:9px;padding:0 2px}
 body.tv #recipe{top:var(--top);width:42vw}
-body.tv .shelf{max-height:166px}
+body.tv .shelf{max-height:246px}
 body.tv .item{height:80px;font-size:10px;line-height:1.15;padding-top:3px}body.tv .item img{width:44px;height:44px}
 body.tv #panel .box{min-width:0;padding:8px}
 body.tv #panel .box p{margin:4px 0}
@@ -120,29 +119,30 @@ body.tv.dash:not(.reading) #msg{position:fixed;left:8px;top:calc(var(--top) + 6p
 body.tv.dash:not(.reading) #panel{left:0;right:0;bottom:0;height:var(--dh);flex-wrap:nowrap;overflow:hidden;background:var(--bg)}
 body.tv.dash:not(.reading) #panel .box{flex:1 1 0;overflow-y:auto}
 body.tv.dash:not(.reading) #panel .box:has(#lcd){flex:0 0 268px}
-body.tv.dash:not(.reading) .art{float:left;width:30%;max-width:220px;margin:0 10px 4px 0}
-body.tv.dash:not(.reading) .lcd{width:190px;margin-bottom:4px}
-body.tv.dash.shelves:not(.reading) #pop{inset:auto 0 0 0;height:var(--dh)}
-body.tv.dash.shelves:not(.reading) #search{width:440px;margin-bottom:6px}
-body.tv.dash.shelves:not(.reading) .shelf{float:left;width:440px;margin:0 12px 0 0}
 /* with the recipes open too, the dashboard takes the kitchen's place */
 body.tv.dash.reading #panel{top:var(--top);left:0;bottom:0;width:58vw;flex-direction:column;flex-wrap:nowrap}
 body.tv.dash.reading #panel .box{flex:none}
-body.tv.dash.reading .art{max-width:min(100%,200px);margin-bottom:2px}
-body.tv.dash.reading.shelves #pop{inset:var(--top) auto 0 0;width:58vw}
-body.tv.dash.reading .shelf{max-height:246px}
-body.tv.shelves #pop{background:var(--bg);align-items:flex-start;padding:8px}
-body.tv.shelves #pop .box{width:100%;max-height:100%}
 body.tv.dash:not(.reading) #panel button{font-size:12px;padding:2px 7px;margin:0 4px 5px 0}
 body.tv.dash:not(.reading) #panel h2{margin:0 0 3px}
 body.tv.dash:not(.reading) #panel .box p:has(>[data-a^="stow:"]){margin-top:9px}
-body.tv.dash:not(.reading).shelves #pop h2{float:left;margin:0 12px 0 0;line-height:30px}
-body.tv.dash:not(.reading).shelves #search{float:left;width:340px;height:30px}
-body.tv.dash:not(.reading).shelves #none{float:left;margin:4px 0 0 10px}
-body.tv.dash:not(.reading).shelves .shelf{clear:left}
-body.tv.dash:not(.reading).shelves #search{margin:0 14px 6px 0}
-body.tv.dash:not(.reading) #panel .box h2:not(:first-child){display:inline-block;margin:4px 8px 0 0}
-body.tv.dash:not(.reading) .art{width:24%}
-/* the label gives up its line, but still starts the heat buttons on a new one */
-body.tv.dash:not(.reading) #panel .box h2:not(:first-child){display:block;height:0;overflow:hidden;margin:0}
 body.tv.dash.reading #panel{background:var(--bg)}
+/* the shelves float over the kitchen, as on a computer */
+body.tv.shelves #pop{top:var(--top);align-items:center;padding:4px}
+body.tv.shelves #pop .box{max-height:100%;padding:8px}
+body.tv.shelves #pop h2{margin:0 0 4px}
+body.tv.reading.shelves #pop{right:42vw}
+body.tv #tabs{flex:0 0 auto;display:flex;gap:4px}
+body.tv #tabs button{margin:0}
+body.tv.dash:not(.reading) #panel{flex-direction:column}
+body.tv.dash:not(.reading) #panel .box{flex:1 1 0}
+/* dashboard art, about as big as on a computer */
+body.tv.dash.reading .art{width:min(100%,340px);max-width:none;margin:0 auto 4px}
+body.tv.dash:not(.reading){--art:calc(var(--dh) - 64px)}
+body.tv.dash:not(.reading) .art{float:left;height:var(--art);width:auto;max-width:44%;object-fit:contain;margin:0 14px 0 0}
+body.tv.dash:not(.reading) #tabs ~ .box{--art:calc(var(--dh) - 82px)}
+body.tv.dash:not(.reading) .art.tall{height:calc(var(--art) * 1.43);margin-top:calc(var(--art) * -.3)}
+body.tv #tabs ~ .box>h2:first-child{display:none}
+body.tv.dash:not(.reading) .lcd{float:left;width:280px;margin:0 12px 4px 0}
+/* a see-through highlight on the shelves */
+.item.pad,button.item.pad{background:rgba(200,200,200,.3)!important;color:#fff!important}
+.fridge button.item.pad{background:rgba(105,125,140,.34)!important;color:var(--ink)!important}
