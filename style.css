@@ -89,3 +89,5 @@ ul.checks{list-style:none;padding-left:0}.checks label{display:flex;gap:8px;alig
 /* a shelf pop-up hangs from a fixed height, so it never jumps when its buttons change */
 #pop:has(.shelf){align-items:flex-start;padding-top:max(8px,calc(50vh - 330px))}
 #pop:has(.settings){align-items:flex-start;padding-top:max(3vh,calc(50vh - 460px))}
+.log{max-width:640px}.log>h2{font-size:18px;text-decoration:underline;text-underline-offset:4px}.log .box{margin:0 0 14px;box-shadow:3px 3px 0 var(--ink)}.log ul{margin:0;padding-left:18px;list-style:square}
+#log{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg)}

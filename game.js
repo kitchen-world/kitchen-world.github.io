@@ -72,7 +72,6 @@ const SPOTS = [['PANTRY','pantry',3,10,40,88],['SPICES','spices',47,14,37,35],['
 $('set').insertAdjacentHTML('beforeend', SPOTS.map(([n,id,x,y,w,h]) =>
   `<button class="spot" data-a="go:${id}" aria-label="${n}" style="left:${x/2.4}%;top:${y/1.12}%;width:${w/2.4}%;height:${h/1.12}%"><span>${n}</span></button>`).join(''));
 
-const CHANGELOG = '';   // public link to the changelog; hidden until set
 const timerBox = () => box('TIMER', '<canvas id="lcd" class="lcd" width="128" height="56" role="img" aria-label="timer"></canvas>'
   + `<p><input id="tm" type="number" min="0" max="99" value="${Math.floor(k.timer/60)}" aria-label="minutes"> min <input id="ts" type="number" min="0" max="59" value="${k.timer%60}" aria-label="seconds"> sec ${btn('set','set')}</p>`
   + btn('t:30','+30s') + btn('t:60','+1m') + btn('start', k.running?'pause':'start') + btn('skip','skip ▸▸') + btn('t:0','clear'));
@@ -128,7 +127,6 @@ const settingsBox = () => box('SETTINGS',
   + `<label>Sound effects <input type="range" min="0" max="10" step="1" value="${settings.sfx}" data-vol> <b id="vol">${volumeName(settings.sfx)}</b></label>`
   + `<label>Music <input type="range" min="0" max="10" step="1" value="${settings.music}" data-music> <b id="musicvol">${volumeName(settings.music)}</b></label>`
   + '<h2>SET LIST</h2>' + SONGS.map(s=>`<label><input type="checkbox" data-song="${s.file}"${settings.songs[s.file]?' checked':''}> ${s.name}</label>`).join('')
-  + (CHANGELOG ? `<p><a href="${CHANGELOG}" target="_blank" rel="noopener">changelog ↗</a></p>` : '')
   + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes, N resets, = plays or pauses music.</p><div class="keys">'
   + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>'
   + '<h2 class="other">OTHER</h2>'
@@ -137,6 +135,7 @@ const settingsBox = () => box('SETTINGS',
   + `<label><input type="checkbox" data-s="checklist"${settings.checklist?' checked':''}> Recipe checklist (tick off steps)</label>`
   + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
   + `<p><button data-a="tutorial">replay tutorial</button></p>`
+  + `<p><button data-a="changelog">changelog</button></p>`
   + `<p><button class="danger" data-a="factory">${wiping ? 'click again to erase everything' : 'factory reset'}</button>${wiping ? btn('keep','cancel') : ''}</p><p class="dim">Erases scores, unlocks and settings in this browser.</p>`).replace('class="box"','class="box settings"');
 
 function fill(id, parts){
@@ -512,6 +511,8 @@ const DO = {
   undo: () => { if(settings.hard) return; if(!history.length) return say('Nothing to undo.'); k = JSON.parse(history.pop()); $('card').hidden = true; say('Undone.'); },
   settings: () => { shelf = 'settings'; wiping = false; },
   tutorial: () => { shelf = null; setTimeout(startTutorial, 0, 0); },   // after this click has redrawn the screen
+  changelog: () => { $('log').hidden = false; $('log').scrollTop = 0; },
+  logback: () => { $('log').hidden = true; shelf = null; },
   factory: () => {
     if(!wiping){ wiping = true; return; }
     localStorage.removeItem('cooking-scores'); localStorage.removeItem('cooking-settings'); localStorage.removeItem('cooking-tutorial'); localStorage.removeItem('cooking-unlocked'); location.reload(); },
@@ -609,6 +610,10 @@ document.addEventListener('keydown', ev => {
 // N asks to reset. Cmd/Ctrl with comma: settings, Z: undo.
 document.addEventListener('keydown', ev => {
   const command = ev.metaKey || ev.ctrlKey, key = ev.key.toLowerCase(), t = ev.target;
+  if(!$('log').hidden){   // the changelog page covers the kitchen: only Esc does anything
+    if(ev.key==='Escape' && !ev.repeat) act('logback');
+    return;
+  }
   if(ev.key==='Escape'){ if(!ev.repeat) SFX.play(drawer(shelf) ? 'drawer' : 'button');
     // a shelf or pop-up over a station closes first; the next press leaves the station
     if(shelf && station && $('card').hidden){ shelf = null; say(''); render(); }

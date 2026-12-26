@@ -30,10 +30,10 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 - Browsers may block music until the first click or key; the user rejected a start screen for this.
 
 ## Changelog
-- On every publish, add a version and date to `CHANGELOG.md` and the public Craft doc (link in `CHANGELOG` in game.js). Middle number = new features, last = small fixes.
-- Craft connector is waiting on approval by organization owners; until then keep CHANGELOG.md current and copy it over later.
+- A full-screen page inside `index.html` (`#log`, opened from Settings), so music keeps playing. On every publish add a `<section>` with version and date, newest first. Middle number = new features, last = small fixes.
+- The user dropped the Craft doc: its public page showed their name.
 
 ## Status
 - Last updated: 2026-12-26
-- Where we are: 1.10.1 is published.
+- Where we are: 1.11.0 is published.
 - Next steps: playtest feedback. No sound yet for pancake flip or unlock. Visitor counting set aside for later.
