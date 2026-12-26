@@ -142,7 +142,6 @@ body.tv.dash:not(.reading) .lcd{float:left;width:280px;margin:0 12px 4px 0}
 .fridge button.item.pad{background:rgba(105,125,140,.34)!important;color:var(--ink)!important}
 /* stove and oven: every dashboard at once, picture on top and buttons underneath as on a computer */
 body.tv.multi:not(.reading){--dh:54vh}
-body.tv.dash.multi:not(.reading) .art,body.tv.dash.multi:not(.reading) .lcd{float:none;display:block;width:auto;max-width:100%;object-fit:contain;margin:0 auto 4px}
 body.tv.dash.multi:not(.reading) .lcd{width:220px}
 body.tv.dash.multi.reading #panel button{font-size:12px;padding:2px 7px;margin:0 4px 5px 0}
 body.tv.dash.multi.reading .lcd{float:left;width:200px;margin:0 10px 0 0}
@@ -175,3 +174,10 @@ body.tv #stabs button{margin:0;text-align:left;padding:8px 10px}
 body.tv.dash.stove:not(.reading) #panel .box:has(#lcd){flex:1 1 0}
 body.tv.dash.stove:not(.reading) .lcd{width:300px}
 #card{z-index:30}   /* the finished dish sits above the recipes tab */
+/* stove and oven: the picture keeps one size, with the words beside it and the buttons underneath */
+body.tv.dash.multi #panel .box .art{float:left;display:block;height:136px;width:auto;max-width:45%;object-fit:contain;margin:0 8px 0 0}
+body.tv.dash.multi #panel #tabs ~ .box .art{margin-top:-18px}
+body.tv.dash.multi #panel .box :is(#live,#potlive,#ovenlive){display:flow-root;min-height:136px;font-size:12px}
+body.tv.dash.multi #panel #tabs ~ .box :is(#live,#potlive){min-height:118px}
+/* a controller can't type a time, so TV mode keeps just the timer buttons */
+body.tv #panel .box:has(#lcd) p:has(#tm){display:none}

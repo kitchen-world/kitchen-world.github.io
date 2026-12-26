@@ -22,6 +22,11 @@
   const boxes = () => [...document.querySelectorAll('#panel > .box')];
   const first = box => targets().find(el => box?.contains(el));
   function turn(way){
+    if(shelf==='settings' && !$('tut') && $('log').hidden){   // the triggers change the Settings tab
+      const n = document.querySelectorAll('#stabs button').length;
+      if(n){ stab = (stab+way+n)%n; SFX.play('button'); render(); choose(document.querySelector(`#stabs [data-pad="set:${stab}"]`)); }
+      return;
+    }
     if(busy()) return;
     if(SHELVES[shelf]){
       locked = false;
@@ -72,7 +77,8 @@
   // Dashboards never scroll: pictures take the room that is left, and anything still too long shrinks.
   function fit(){
     const body = document.body.classList, dash = body.contains('tv') && body.contains('dash');
-    const sized = dash && (body.contains('multi') || body.contains('reading')), most = body.contains('reading') ? 150 : 120;
+    // the stove and oven pictures are a fixed size (style.css), so words never shrink them
+    const sized = dash && body.contains('reading') && !body.contains('multi'), most = 150;
     document.querySelectorAll('#panel > .box').forEach(box => {
       const art = box.querySelector('canvas.art'); box.style.zoom = '';
       if(art) art.style.height = art.style.marginTop = '';

@@ -74,7 +74,7 @@ $('set').insertAdjacentHTML('beforeend', SPOTS.map(([n,id,x,y,w,h]) =>
 
 const timerBox = () => box('TIMER', '<canvas id="lcd" class="lcd" width="128" height="56" role="img" aria-label="timer"></canvas>'
   + `<p><input id="tm" type="number" min="0" max="99" value="${Math.floor(k.timer/60)}" aria-label="minutes"> min <input id="ts" type="number" min="0" max="59" value="${k.timer%60}" aria-label="seconds"> sec ${btn('set','set')}</p>`
-  + btn('t:30','+30s') + btn('t:60','+1m') + btn('start', k.running?'pause':'start') + btn('skip','skip ▸▸') + btn('t:0','clear'));
+  + btn('t:30','+30s') + btn('t:60','+1m') + btn('t:300','+5m') + btn('start', k.running?'pause':'start') + btn('skip','skip ▸▸') + btn('t:0','clear'));
 
 const stowBtn = v => `<p>${btn('stow:'+v, 'put away the '+v)}</p>`;
 const panBox = () => box('PAN', art('pic',true) + '<div id="live"></div>' + btn('use:butter:pan:1','add butter') + (k.bowl.extras.flour ? btn('ladle','ladle batter') : btn('pour','pour bowl into pan'))

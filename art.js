@@ -474,7 +474,8 @@ function isNight(now=new Date()){
   const dst=(Math.max(jan,jul)-now.getTimezoneOffset())/60, lat=(jan<jul ? -38 : 38)*Math.PI/180;
   const day=(now-new Date(y,0,1))/864e5, dec=-23.44*Math.PI/180*Math.cos(2*Math.PI*(day+10)/365);
   const half=Math.acos(-Math.tan(lat)*Math.tan(dec))*12/Math.PI, hour=now.getHours()+now.getMinutes()/60;
-  return Math.abs(hour-(12+dst))>half;
+  // Lean late (towards the western half of a time zone, plus some twilight) so it never darkens in daylight.
+  return Math.abs(hour-(12.6+dst))>half+0.3;
 }
 function scenePicture(c,k){
   const ctx=c.getContext('2d'), p=painter(ctx);
