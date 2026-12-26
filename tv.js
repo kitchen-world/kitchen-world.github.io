@@ -12,6 +12,8 @@
   const PAD = {...Object.fromEntries(Object.entries(JOBS).map(([j,[,b]])=>[j,b])), ...settings.buttons};
   let used = false, chosen = null, at = null, waiting = null, before = {}, again = 0;
   const tvOn = () => used;
+  // what a job's button is called, once a controller is in use
+  window.padName = job => !used ? '' : ({10:'click left stick', 11:'click right stick', 8:'View', 9:'Menu'}[PAD[job]] || BUTTONS[PAD[job]]);
 
   const hint = document.createElement('p');
   hint.id = 'padhint'; document.querySelector('main').append(hint);
@@ -247,7 +249,12 @@
     if(Math.abs(turn)>0.25) scroll(turn*12);
     for(const i in down){
       if(!before[i]){
-        if(!used){ used = true; render(); if(!$('tut')) mark(); }
+        if(!used){
+          used = true; render();
+          // during the tutorial the very first press only switches it to controller wording
+          if($('tut')){ window.tutRedraw(); again = now+380; continue; }
+          mark();
+        }
         again = now+380; press(+i);
       } else if(WAYS[i] && now>again){ again = now+130; move(WAYS[i]); }
     }

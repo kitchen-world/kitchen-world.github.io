@@ -181,3 +181,7 @@ body.tv.dash.multi #panel .box :is(#live,#potlive,#ovenlive){display:flow-root;m
 body.tv.dash.multi #panel #tabs ~ .box :is(#live,#potlive){min-height:118px}
 /* a controller can't type a time, so TV mode keeps just the timer buttons */
 body.tv #panel .box:has(#lcd) p:has(#tm){display:none}
+/* the tour on a TV: a tighter card so a whole step fits on screen */
+body.tv #tut:not(.welcome){max-height:94vh;font-size:13px;line-height:1.35}
+body.tv #tut .keylist{grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px}
+#pop:has(.settings){z-index:30}   /* Settings sits above the recipes tab, like the finished dish */
