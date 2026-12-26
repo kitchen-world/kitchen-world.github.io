@@ -59,6 +59,12 @@ const ITEMS={
   sugar:p=>{p.obj(o=>{o.r(5,5,14,17,'#f7d6e0');o.r(7,2,10,3,'#e8b6c6');});p.r(8,10,8,8,'#ffffff');p.r(10,12,2,2,'#c6d8e8');p.r(13,14,2,2,'#c6d8e8');}
 };
 Object.assign(ITEMS,{
+  chicken:p=>{p.obj(o=>{o.r(2,9,20,13,'#e8eef2');});p.obj(o=>{o.e(9,14,5,4,'#f2b6ae');o.e(16,16,5,4,'#f2b6ae');});p.r(7,12,3,1,'#fbdad4');p.r(14,14,3,1,'#fbdad4');},
+  broccoli:p=>{p.obj(o=>{o.r(10,13,4,9,'#9cc46a');o.e(7,10,5,4,'#3f8a2f');o.e(16,10,5,4,'#3f8a2f');o.e(12,6,6,4.5,'#4f9a36');});for(const [x,y] of [[10,4],[6,9],[15,8],[12,9],[17,11]])p.r(x,y,2,1,'#86c45a');},
+  'soy sauce':p=>{p.obj(o=>{o.r(7,9,11,13,'#3a1c0e');o.r(10,4,5,5,'#3a1c0e');o.r(9,1,7,3,'#c9342a');});p.r(8,13,9,6,'#fff6df');p.r(10,15,5,2,'#c9342a');},
+  honey:p=>{p.obj(o=>{o.r(6,9,13,13,'#f0a41c');o.r(7,6,11,3,'#f0a41c');o.r(7,3,11,3,'#8a5a32');});p.r(8,13,9,6,'#fff6df');p.e(12.5,16,2.5,2,'#f0a41c');p.r(8,9,1,4,'#ffd97a');},
+  'sesame oil':p=>{p.obj(o=>{o.r(8,9,9,13,'#a8601c');o.r(10,4,5,5,'#a8601c');o.r(10,1,5,3,'#3a3f46');});p.r(9,13,7,6,'#fff6df');p.r(11,15,2,1,'#a8601c');p.r(13,17,2,1,'#a8601c');},
+  cornstarch:p=>{p.obj(o=>{o.r(5,5,14,17,'#f4d23c');o.r(7,2,10,3,'#d9b626');});p.r(7,10,10,8,'#fff6df');p.e(12,14,2,3,'#f4d23c');p.r(12,11,1,2,'#4c8a2c');},
   water:p=>{p.obj(o=>taper(o,12,4,7,5,18,'#dff1fb'));p.r(7,10,10,11,'#7fc8f0');p.r(7,10,10,2,'#b7e2f8');p.r(8,6,1,13,'#ffffff');},
   vanilla:p=>{p.obj(o=>{o.r(8,8,9,14,'#5b3a26');o.r(10,5,5,3,'#5b3a26');o.r(9,2,7,3,'#3a3f46');});p.r(9,12,7,6,'#fff6df');p.r(11,13,1,4,'#8a5322');p.r(13,14,1,3,'#8a5322');},
   'chocolate chips':p=>{p.obj(o=>{o.r(5,5,14,17,'#6b4a33');o.r(7,2,10,3,'#8f6a4e');});p.r(7,9,10,10,'#fff6df');for(const [x,y] of [[9,11],[13,12],[10,15],[14,16]]){p.r(x,y,2,2,'#4a2513');p.r(x,y-1,1,1,'#4a2513');}}
@@ -73,7 +79,8 @@ const sprite = name => spriteCanvas(name).toDataURL();
 // Shapes centred on cx, so left and right always match.
 function taper(p,cx,y,top,bottom,h,c){ for(let i=0;i<h;i++){const w=Math.round(top+(bottom-top)*i/Math.max(1,h-1));p.r(cx-w,y+i,w*2,1,c);} }
 const EXTRA_COLOR={'baking powder':'#e8e8ee',tomato:'#e6412c',onion:'#f6eef9',cheese:'#ffe9a8',basil:'#4f9a2f',garlic:'#f4e3b5',egg:'#fff3c4',butter:'#ffe27a',oil:'#e8c23a',
-  milk:'#ffffff',vanilla:'#8a5a32','chocolate chips':'#4a2513',pasta:'#f2c14e',bread:'#c98a3e',rice:'#fdfaf0',flour:'#e9dcc0',sugar:'#ffffff','crushed tomatoes':'#c93822'};
+  milk:'#ffffff',vanilla:'#8a5a32','chocolate chips':'#4a2513',pasta:'#f2c14e',bread:'#c98a3e',rice:'#fdfaf0',flour:'#e9dcc0',sugar:'#ffffff','crushed tomatoes':'#c93822',
+  chicken:'#f2b6ae',broccoli:'#3f8a2f','soy sauce':'#3a1c0e',honey:'#f0a41c','sesame oil':'#a8601c',cornstarch:'#f7f4ea'};
 // Short curved strands of spaghetti, and garlic slices coloured by how cooked they are.
 function strands(p,cx,cy,rx,ry,n,col='#f7d774'){
   const rnd=seeded(31);
@@ -116,6 +123,17 @@ function crumbs(p,cx,cy,rx,ry,q,burn=0,few=false){
   for(let i=0;i<n;i++){ const a=rnd()*6.28, d=Math.sqrt(rnd())*.72, x=cx+Math.cos(a)*d*rx, y=cy+Math.sin(a)*d*ry;
     p.obj(o=>o.e(x,y,2+rnd()*1.5,1.3+rnd(),col)); p.r(x-1,y-1,1,1,q.cook<75?'#f0a6a8':'#a9683c'); }
 }
+function chunks(p,cx,cy,rx,ry,q){
+  const col = q.burn>8 ? '#2a160a' : q.cook<100 ? '#f0a8a8' : q.cook<298 ? '#f2d2bc' : q.cook<=720 ? '#e0a45a' : '#a8682e', rnd=seeded(67);
+  for(let i=0;i<Math.min(20,5+q.n*7);i++){ const a=rnd()*6.28, d=Math.sqrt(rnd())*.75, x=cx+Math.cos(a)*d*rx, y=cy+Math.sin(a)*d*ry;
+    p.obj(o=>o.r(x-3,y-2,6,4,col)); p.r(x-2,y-2,3,1,'#fff0d8'); }
+}
+function florets(p,cx,cy,rx,ry,q){
+  const col = q.burn>8 ? '#1f2a0c' : q.cook<180 ? '#4f9a36' : q.cook<=500 ? '#3f8a2f' : '#6a7a2a', rnd=seeded(71);
+  for(let i=0;i<Math.min(16,q.n*5);i++){ const a=rnd()*6.28, d=Math.sqrt(rnd())*.8, x=cx+Math.cos(a)*d*rx, y=cy+Math.sin(a)*d*ry;
+    p.obj(o=>{o.r(x-1,y,2,3,'#9cc46a');o.e(x,y-1,3,2,col);}); p.r(x-1,y-2,2,1,'#86c45a'); }
+}
+const glazeColor = s => s.cook<45 ? '#c8843c' : s.cook<=300 ? '#9a5018' : '#5a2a08';
 function beans(p,cx,cy,rx,ry,q){
   const rnd=seeded(53);
   for(let i=0;i<Math.min(24,q*13);i++){ const a=rnd()*6.28, d=Math.sqrt(rnd())*.75, x=cx+Math.cos(a)*d*rx, y=cy+Math.sin(a)*d*ry;
@@ -129,13 +147,20 @@ function openPot(p,k,cx){
   p.obj(o=>{o.r(8,cy-4,10,8,'#8f969f');o.r(78,cy-4,10,8,'#8f969f');o.e(cx,cy+6,33,18,'#8f969f');o.e(cx,cy,34,19,'#dfe5ea');});
   p.e(cx,cy,30,16,'#6f7a85');p.e(cx,cy+2,28,13,'#4d5560');
   const {onion, oil, ...stuff}=k.potStuff, s=k.stew, layers={};
+  if(k.rice?.cook>900) delete stuff.water;   // soaked up
   if(s) delete stuff.water;   // stirred into the chili
   if(s) p.e(cx,cy+2,28,13,stewColor(s)); else if(oil) p.e(cx,cy+3,18,7,'#8a7a30');
   if(onion){ const rnd=seeded(61), col=k.soft<60?'#f6f0f8':k.soft<240?'#efe3c4':'#e3c88c';
     for(let i=0;i<Math.min(26,onion*(s?6:18));i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*.8,x=cx+Math.cos(a)*d*26,y=cy+2+Math.sin(a)*d*11;p.r(x,y,3,2,col);p.r(x,y+2,3,1,'#8a6a7a');} }
   if(k.meat.pot) layers.beef=()=>crumbs(p,cx,cy+2,28,13,k.meat.pot,k.char.burn,!!s);
   pooled(p,stuff,cx,cy+2,24,11,[EXTRA_COLOR,cx,cy+2,22,10,2,8],layers,['beef']);
+  if(k.rice?.burn>8) scatter(p,{x:.8},{x:'#3a2010'},cx,cy+4,20,8,2,30);
   scatter(p,k.potSpice,{...SPICE_COLOR,salt:'#ffffff'},cx,cy+2,24,11);
+  if(stuff.water && !s && k.potT>=60){
+    const t=Math.round(Date.now()/1000), rnd=seeded(t%97+3), n=k.potT<80 ? 0 : k.potT<99 ? 5 : k.potHeat==='low' ? 10 : 18;
+    for(let i=0;i<n;i++){ const an=rnd()*6.28, dd=.55+rnd()*.4, x=cx+Math.cos(an)*dd*26, y=cy+2+Math.sin(an)*dd*11;
+      p.obj(o=>o.e(x,y,1.8,1.5,'#ffffff')); }
+    for(const x of [30,48,64]){const y=(t+x)%2; p.r(x,-4+y,2,4,'#b9c9d2'); p.r(x+2,y,2,4,'#b9c9d2');} }
   if(s && k.potT>=100){ const rnd=seeded(Math.round(s.cook)%89+3); for(let i=0;i<7;i++) p.obj(o=>o.e(cx-18+rnd()*36,cy-4+rnd()*11,1.5,1,'#e8694a')); }
 }
 // A bowl of chili, for the plate at the end and the recipe card.
@@ -167,7 +192,10 @@ function pastaDish(p,k,cx,cy,rx,ry){
   if(s) p.e(cx,cy,rx,ry,s.scorch>8?'#6b1f16':s.cook<240?'#ef5a3c':s.cook<1300?'#c93822':'#93281a');
   if(s&&s.pasta) strands(p,cx,cy,rx-3,ry-2,28+s.pasta.boxes*6);
   if(s&&!s.pasta) scatter(p,{x:.6},{x:'#ff8a5c'},cx,cy,rx*.8,ry*.8,2,12);
+  if(k.glaze) p.e(cx,cy,rx*.9,ry*.9,glazeColor(k.glaze));
   const layers={};
+  if(k.chicken) layers.chicken=()=>chunks(p,cx,cy,rx,ry,k.chicken);
+  if(k.broccoli) layers.broccoli=()=>florets(p,cx,cy,rx,ry,k.broccoli);
   if(k.garlic) layers.garlic=()=>chips(p,k.garlic,cx,cy,rx*.7,ry*.7);
   if(k.meat?.pan) layers.beef=()=>crumbs(p,cx,cy,rx,ry,k.meat.pan,k.meat.pan.burn);
   if(k.noodles?.boxes && !s?.pasta) layers.noodles=()=>strands(p,cx,cy,rx-3,ry-2,28+k.noodles.boxes*6);
@@ -219,7 +247,6 @@ function panPicture(c,k){
   p.r(77,23,14,1,'#a8744a');p.r(90,25,2,2,'#3a2416');
   p.obj(o=>{o.e(cx,34,31,13,'#4a4d55');o.r(cx-34,23,68,8,'#4a4d55');o.e(cx,31,34,15,'#4a4d55');o.e(cx,24,35,17,'#8a9099');});
   p.e(cx,24,31,14,'#24262b');p.e(cx,26,29,11,'#363941');
-  p.r(cx-27,37,3,5,'#6d727c');p.r(cx-23,41,7,2,'#6d727c');
   const f=k.butter;
   if(f){ const m=f.melt, col=f.brown>25?'#1c120a':f.brown>8?'#a9661f':'#f6d566';
     p.e(cx,27,5+m*18,2+m*7,col); if(m<1){const w=Math.round(12-m*8);p.obj(o=>o.r(cx-w/2,27-w/3,w,w*.6,'#ffe27a'));} }
@@ -254,9 +281,10 @@ function bowlPicture(c,b){
   else if(b.eggs){ if(b.whisked){p.e(cx,23,29,7,'#ffd24a');p.r(cx-18,21,10,1,'#ffec8f');p.r(cx+6,26,12,1,'#eeb52c');}
     else { p.e(cx,23,28,7,'#fdf3d0'); for(let i=0;i<b.eggs;i++){const x=cx-18+(i%4)*12+(i>3?6:0),y=21+Math.floor(i/4)*3;p.e(x,y,4,2.5,'#ffb21f');p.r(x-2,y-1,2,1,'#ffe08a');} } }
   else if(b.milk) p.e(cx,23,27,6,'#ffffff');
-  const {'chocolate chips':chips, butter, sugar, water, ...loose}=b.extras, mound=b.creamed||(butter&&sugar);
+  if(b.extras['soy sauce']||b.extras.honey){ p.e(cx,23,29,7,b.whisked?'#8a4a1c':'#5a2a0c'); if(!b.whisked&&b.extras.honey) p.e(cx+8,23,9,3,'#f0a41c'); p.r(cx-18,21,9,1,'#c8843c'); }
+  const {'chocolate chips':chips, butter, sugar, water, 'soy sauce':soy, honey, ...loose}=b.extras, mound=b.creamed||(butter&&sugar);
   if(!flour) scatter(p,mound?loose:{...loose,...(butter?{butter}:{}),...(sugar?{sugar}:{})},EXTRA_COLOR,cx,23,24,5,2,8); if(!flour) scatter(p,b.spice,SPICE_COLOR,cx,23,26,5);
-  if(water&&!flour) p.e(cx,23,27,6,b.eggs||b.milk?'#cfe3d8':'#8fcbea');
+  if(water&&!flour&&!soy&&!honey) p.e(cx,23,27,6,b.eggs||b.milk?'#cfe3d8':'#8fcbea');
   if(chips){   // a little pile on top, spread through once folded in
     const rnd=seeded(31), rx=b.folded?26:15, ry=b.folded?6:4;
     for(let i=0;i<Math.round(b.folded ? 4+chips*7 : 8+chips*16);i++){ const t=rnd()*6.28, d=Math.sqrt(rnd()), x=cx+Math.cos(t)*d*rx, y=22+Math.sin(t)*d*ry;
@@ -320,14 +348,26 @@ function ovenPicture(c,k){
   if(t){ const ctx=c.getContext('2d'); ctx.save(); ctx.beginPath(); ctx.rect(12,12,72,37); ctx.clip(); muffinTin(p,t,48,37); ctx.restore(); }   // nothing pokes past the window
   if(smokeFrom(k).oven) smokeAbove(c,48);
 }
+// Slide a drawing so what is painted sits in the middle of its canvas.
+function centre(c){
+  const g=c.getContext('2d'), {width:w,height:h}=c, d=g.getImageData(0,0,w,h).data;
+  let l=w, r=0; for(let i=3;i<d.length;i+=4) if(d[i]){ const x=(i>>2)%w; l=Math.min(l,x); r=Math.max(r,x); }
+  const t=canvas(w,h); t.getContext('2d').drawImage(c,0,0);
+  g.clearRect(0,0,w,h); g.drawImage(t,Math.round((w-1-r-l)/2),0);
+}
 // Just the food, for the recipe cards.
 function foodIcon(k){
   const c=canvas(40,28), p=painter(c.getContext('2d'));
+  // the stir-fry is drawn just as on the finished plate, minus the plate
+  if(k.chicken){ const full=canvas(64,44), t=canvas(48,32), q=painter(full.getContext('2d'));
+    riceHeap(q,28,23,15,11,2); pastaDish(q,k,44,24,13,8);
+    t.getContext('2d').drawImage(full,-11,-7); centre(t); return t.toDataURL(); }   // cropped after drawing, so nothing is cut off
   if(k.tin){ const t=canvas(64,44); muffinTin(painter(t.getContext('2d')),k.tin,32,35); return t.toDataURL(); }
   if(k.eggs) eggFood(p,k.eggs,20,14,16,10);
   else if(k.stack.length) stackPicture(p,k.stack,20,18);
   else if(k.stew) chiliBowl(p,k,20,11);
   else p.obj(o=>pastaDish(o,k,20,14,18,11));
+  if(k.eggs) centre(c);   // the curds fall unevenly
   return c.toDataURL();
 }
 function dishPicture(k){
@@ -341,6 +381,7 @@ function dishPicture(k){
   if(k.tin) for(const [x,y] of [[25,22],[47,22],[36,30]]) muffin(p,x,y,k.tin);
   else if(cakes.length) stackPicture(p,cakes,36,26);
   else if(k.eggs) eggFood(p,k.eggs,36,22,15,9);
+  else if(k.chicken||k.broccoli||k.glaze||k.rice){ if(k.rice) riceHeap(p,28,23,15,11,2); pastaDish(p,k,k.rice?44:36,24,13,8); }
   else { pastaDish(p,k,36,23,15,9); }
   if(k.noodles) strands(p,36,23,13,8,34);
   p.obj(o=>{o.r(3,8,1,8,'#b8bfc6');o.r(5,8,1,8,'#b8bfc6');o.r(7,8,1,8,'#b8bfc6');o.r(3,15,5,3,'#b8bfc6');o.r(5,18,1,18,'#b8bfc6');});
@@ -377,7 +418,7 @@ function potPicture(c,k){
 }
 
 // The kitchen set, 240 x 112 pixels.
-function scenery(){
+function scenery(night){
   const c=canvas(240,112), ctx=c.getContext('2d'), p=painter(ctx);
   p.r(0,0,240,90,'#f0d9a8');for(let x=0;x<240;x+=8)p.r(x,0,3,90,'#ebd09a');
   p.r(47,46,147,26,'#e9efe6');for(let y=46,row=0;y<72;y+=7,row++){p.r(47,y,147,1,'#bccbbd');for(let x=47+(row%2?6:0);x<194;x+=12)p.r(x,y,1,Math.min(7,72-y),'#bccbbd');}
@@ -386,7 +427,11 @@ function scenery(){
   // window: the view is clipped to the glass
   p.obj(o=>o.r(96,8,46,34,'#a9643b'));
   ctx.save();ctx.beginPath();ctx.rect(99,11,40,28);ctx.clip();
-  p.r(99,11,40,28,'#9fd8f5');p.e(129,19,4,4,'#ffe066');p.e(108,39,13,8,'#6fbf5a');p.e(131,40,13,9,'#57a84a');ctx.restore();
+  if(night){ p.r(99,11,40,28,'#1b2550'); p.e(129,18,4,4,'#f4f1d0'); p.e(131,16,3.5,3.5,'#1b2550');   // crescent moon
+    for(const [x,y] of [[102,14],[107,20],[112,13],[104,28],[115,21],[122,29],[123,13],[135,28],[136,14],[110,27]]) p.r(x,y,1,1,'#ffffff');
+    p.e(108,39,13,8,'#1f3d33');p.e(131,40,13,9,'#183128'); }
+  else { p.r(99,11,40,28,'#9fd8f5');p.e(129,19,4,4,'#ffe066');p.e(108,39,13,8,'#6fbf5a');p.e(131,40,13,9,'#57a84a'); }
+  ctx.restore();
   p.r(118,11,2,28,'#a9643b');p.r(99,24,40,2,'#a9643b');
   p.obj(o=>o.r(94,42,50,3,'#c98a52'));p.obj(o=>o.r(100,36,7,6,'#c65a3a'));p.obj(o=>{o.e(103,32,3,4,'#5fa838');o.e(100,34,2,2,'#5fa838');});
   // clock and hanging tools
@@ -421,10 +466,21 @@ function scenery(){
   p.obj(o=>o.r(224,55,8,9,'#fff6df'));p.r(226,58,4,1,'#d9483b');p.r(226,61,3,1,'#4f93d1');p.obj(o=>o.e(228,33,2,2,'#f2b32c'));
   return c;
 }
-let backdrop;
+let backdrop, backdropNight;
+// Is the sun down for the player? Estimated from the date and clock for a mid latitude (38 degrees),
+// so the browser never has to ask where they are. Daylight saving also tells the hemisphere apart.
+function isNight(now=new Date()){
+  const y=now.getFullYear(), jan=new Date(y,0,1).getTimezoneOffset(), jul=new Date(y,6,1).getTimezoneOffset();
+  const dst=(Math.max(jan,jul)-now.getTimezoneOffset())/60, lat=(jan<jul ? -38 : 38)*Math.PI/180;
+  const day=(now-new Date(y,0,1))/864e5, dec=-23.44*Math.PI/180*Math.cos(2*Math.PI*(day+10)/365);
+  const half=Math.acos(-Math.tan(lat)*Math.tan(dec))*12/Math.PI, hour=now.getHours()+now.getMinutes()/60;
+  return Math.abs(hour-(12+dst))>half;
+}
 function scenePicture(c,k){
   const ctx=c.getContext('2d'), p=painter(ctx);
-  ctx.drawImage(backdrop||(backdrop=scenery()),0,0);
+  const night=isNight();
+  if(!backdrop || backdropNight!==night) backdrop = scenery(backdropNight = night);
+  ctx.drawImage(backdrop,0,0);
   // wall clock shows the real time
   const now=new Date(), hand=(turns,len,col)=>{const a=turns*2*Math.PI;
     for(let i=0;i<=len;i++)p.r(205+Math.round(Math.sin(a)*i),14-Math.round(Math.cos(a)*i),1,1,col);};
@@ -436,7 +492,7 @@ function scenePicture(c,k){
   const e=k.eggs;
   if(k.panOut){
     p.obj(o=>{o.r(179,60,13,4,'#3f434a');o.r(192,61,6,2,'#6b4a33');});
-    const food=smoking(k)?'#222':e?(e.brown>8?'#8a5322':'#ffd24a'):k.sauce?'#c93822':k.cakes.length?cakeColor(100):k.butter?'#ffe27a':null;
+    const food=smoking(k)?'#222':e?(e.brown>8?'#8a5322':'#ffd24a'):k.sauce?'#c93822':k.glaze?'#9a5018':k.chicken?'#e0a45a':k.broccoli?'#3f8a2f':k.cakes.length?cakeColor(100):k.butter?'#ffe27a':null;
     if(food) p.r(181,60,9,2,food);
   }
   // finished pancakes wait on a plate beside the stove
@@ -452,11 +508,12 @@ function scenePicture(c,k){
       p.r(x,87,4,2,'#8fb8e0'); p.r(x,85,4,2,muffinColor(k.tin.brown)); p.r(x+1,84,2,1,muffinColor(k.tin.brown)); p.r(x+1,85,1,1,'#4a2513'); }
   }
   const steam=(x,col)=>{p.r(x,50,2,4,col);p.r(x+2,46,2,4,col);}, smoke=smokeFrom(k);
-  if((e||k.sauce)&&k.panT>90&&!smoke.pan) for(const x of [181,187]) steam(x,'#ffffff');
+  if((e||k.sauce||k.chicken||k.broccoli||k.glaze)&&k.panT>90&&!smoke.pan) for(const x of [181,187]) steam(x,'#ffffff');
   if(smoke.pan) billow(p,186,54,1.1);
   if(smoke.pot) billow(p,166,49,1.1);
   if(smoke.oven) billow(p,176,76,1);
-  if(k.pot&&k.pot.temp>=80&&!smoke.pot) steam(166,'#ffffff');
+  const water = k.pot ? k.pot.temp : k.potStuff.water && !k.stew && !(k.rice?.cook>900) ? k.potT : 0;
+  if(k.potOut&&water>=80&&!smoke.pot) steam(166,'#ffffff');
 }
 // The open cupboard shows whatever is stored in it.
 function cupboardPicture(c,k){

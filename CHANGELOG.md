@@ -1,5 +1,13 @@
 # Kitchen World changelog
 
+## 1.10.0 (2026-12-26)
+- New recipe: chicken stir-fry and rice.
+- The window turns to night when the sun is down.
+- Water you add to the pot now visibly heats and boils.
+- Shelves show three rows and scroll, stay put when you use them, and the pantry is reorganized.
+- Oil can be measured.
+- Recipe ingredient lists leave out water.
+
 ## 1.9.1 (2026-12-24)
 - Esc closes a shelf before the dashboard behind it.
 - A pan with food in it is no longer called empty.

@@ -23,8 +23,8 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .spot:active{transform:none}
 .over{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;overflow:auto}
 .over .box{flex:none;width:min(560px,94vw);max-height:94vh;overflow:auto}
-.shelf{display:flex;flex-wrap:wrap;background:#7a4a2a;border:3px solid var(--ink);margin-bottom:10px}
-.item{width:25%;margin:0;border:0;border-radius:0;box-shadow:none;background:none;color:#fff;font-size:11px;padding:8px 2px 0;border-bottom:8px solid #c98a52}
+.shelf{max-height:318px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;background:#7a4a2a;border:3px solid var(--ink);margin-bottom:10px}
+.item{height:104px;box-sizing:border-box;width:25%;margin:0;border:0;border-radius:0;box-shadow:none;background:none;color:#fff;font-size:11px;padding:8px 2px 0;border-bottom:8px solid #c98a52}
 .item img{display:block;width:72px;height:72px;margin:auto;image-rendering:pixelated}
 .item.on,.item:hover{background:#a86f45}.item:active{transform:none}
 .lcd{display:block;width:256px;max-width:100%;image-rendering:pixelated;margin-bottom:8px}
@@ -86,3 +86,5 @@ ul.checks{list-style:none;padding-left:0}.checks label{display:flex;gap:8px;alig
 .got{font-weight:normal;text-decoration:line-through;opacity:.55}
 .art.tall{margin-top:calc(min(100%,384px) * -0.25)}
 .checks input:checked+span .got{opacity:1}
+/* a shelf pop-up hangs from a fixed height, so it never jumps when its buttons change */
+#pop:has(.shelf){align-items:flex-start;padding-top:max(8px,calc(50vh - 330px))}

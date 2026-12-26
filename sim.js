@@ -5,7 +5,8 @@ function newKitchen(){
   return {heat:'off', panT:ROOM, butter:null, eggs:null, bowl:newBowl(), loose:{}, looseSpice:{}, board:[], timer:0, running:false, wash:0, dirty:false,
     pot:null, potHeat:'off', garlic:null, sauce:null, noodles:null, drained:null, cup:false,
     meat:{pan:null, pot:null}, stew:null, potT:ROOM, soft:0, char:{since:0, burn:0, stirs:0},
-    oven:'off', ovenT:70, ready:null, chime:false, tin:null, recipe:null, added:{}, panOut:true, potOut:true, potStuff:{}, potSpice:{}, cakes:[], stack:[]};
+    oven:'off', ovenT:70, ready:null, chime:false, tin:null, recipe:null, added:{}, panOut:true, potOut:true, potStuff:{}, potSpice:{}, cakes:[], stack:[],
+    chicken:null, broccoli:null, aside:null, glaze:null, rice:null};
 }
 function newBowl(){ return {eggs:0, shell:0, milk:0, mixed:0, portions:null, whisked:false, creamed:false, beaten:false, folded:false, early:false, spice:{}, extras:{}}; }
 
@@ -28,7 +29,7 @@ function stir(k){
   e.bottom = e.top = (e.bottom+e.top)/2; e.sinceStir = 0; e.stirs++;
 }
 function wash(k){ k.wash = 5; k.heat = 'off'; k.potHeat = 'off'; k.oven = 'off'; }
-function finishWash(k){ Object.assign(k, {tin:null, bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, noodles:null, drained:null, cup:false, potStuff:{}, potSpice:{}, cakes:[], stack:[], meat:{pan:null, pot:null}, stew:null, potT:ROOM, soft:0, char:{since:0, burn:0, stirs:0}}); }
+function finishWash(k){ Object.assign(k, {tin:null, bowl:newBowl(), eggs:null, butter:null, board:[], loose:{}, looseSpice:{}, panT:ROOM, dirty:false, pot:null, garlic:null, sauce:null, noodles:null, drained:null, cup:false, potStuff:{}, potSpice:{}, cakes:[], stack:[], chicken:null, broccoli:null, aside:null, glaze:null, rice:null, meat:{pan:null, pot:null}, stew:null, potT:ROOM, soft:0, char:{since:0, burn:0, stirs:0}}); }
 // Advance one second.
 function step(k){
   if(k.wash && !--k.wash) finishWash(k);
@@ -38,7 +39,7 @@ function step(k){
     if(!k.butter.butter) k.butter.melt = 1;
     if(k.panT>40) k.butter.melt = Math.min(1, k.butter.melt + (k.panT-40)/1500);
     const limit = k.butter.butter ? 160 : 200;
-    if(!k.eggs && !k.sauce && !k.cakes.length && k.panT>limit) k.butter.brown += (k.panT-limit)/60;
+    if(!k.eggs && !k.sauce && !k.cakes.length && !k.chicken && !k.broccoli && !k.glaze && k.panT>limit) k.butter.brown += (k.panT-limit)/60;
   }
   const e = k.eggs;
   if(e){
@@ -54,6 +55,7 @@ function step(k){
   for(const c of k.cakes){ c[c.flips%2 ? 'b' : 'a'] += sear; c.inside += Math.min(1, sear); if(k.heat==='high') c.hot = true; }
   stepPasta(k);
   stepChili(k);
+  stepStirFry(k);
   stepOven(k);
   if(k.running){ k.timer--; if(k.timer<=0){ k.timer=0; k.running=false; return 'ding'; } }
 }
@@ -124,6 +126,61 @@ const beefLook = (q,burn) => burn>8 ? 'The beef is burning!' : q.cook<20 ? 'The 
 const onionLook = soft => soft<60 ? 'The onion is crisp and raw.' : soft<240 ? 'The onion is starting to soften.' : 'The onion is soft and see-through.';
 const stewLook = (s,T) => (T<100 ? 'The chili is sitting quietly. ' : 'The chili is bubbling. ') + (s.cook<900 ? 'It is thin and tastes raw.' : s.cook<1800 ? 'It is starting to thicken.' : s.cook<=3600 ? 'It is thick and rich.' : 'It is very thick, nearly dry.');
 
+// Stir-fry: chicken and broccoli sear in the pan, the glaze thickens, rice absorbs its water in the pot.
+function stepStirFry(k){
+  const T = k.panT;
+  for(const f of [k.chicken, k.broccoli]) if(f){ f.cook += Math.max(0,T-90)/80; f.since++; if(!k.glaze && f.since>150 && T>150) f.burn += (T-140)/2000; }
+  if(k.glaze) k.glaze.cook += Math.max(0,T-100)/70;
+  if(!k.potStuff.rice || k.pot){ k.rice = null; return; }
+  const r = k.rice || (k.rice = {cook:0, burn:0}), P = k.potT;
+  if(k.potStuff.water){ if(P>=100) r.cook++; if(P>160 && r.cook>0) r.burn += (P-150)/1500; if(r.cook>1800) r.burn += 0.02; }
+  else if(P>150) r.burn += (P-140)/1500;
+}
+const chickenDegrees = q => Math.round(Math.min(212, 40+q.cook*0.42));
+const chickenLook = q => q.burn>8 ? 'The chicken is burning!' : chickenDegrees(q)<100 ? 'The chicken is raw and pink.' : chickenDegrees(q)<165 ? 'The chicken is turning white, maybe pink inside.' : q.cook<=720 ? 'The chicken is golden and cooked through.' : 'The chicken looks dry.';
+const broccoliLook = q => q.burn>8 ? 'The broccoli is burning!' : q.cook<180 ? 'The broccoli is crisp and raw.' : q.cook<=500 ? 'The broccoli is bright, tender and a little browned.' : 'The broccoli is soft and drab.';
+const glazeLook = s => s.cook<45 ? 'The sauce is thin.' : s.cook<=300 ? 'The sauce is thick and glossy.' : 'The sauce is dark and sticky.';
+const riceLook = (r,water) => r.burn>8 ? 'The rice is burning on the bottom!' : !water ? 'Dry, hard grains of rice.' : r.cook<60 ? 'Rice sitting in water.' : r.cook<960 ? 'The rice is swelling but still firm.' : r.cook<=1500 ? 'The rice is tender and fluffy.' : 'The rice is soft and mushy.';
+
+function scoreStirFry(k){
+  const c = k.chicken, b = k.broccoli, g = k.garlic, z = k.glaze, f = k.butter, r = k.rice, {notes, lose, result} = grader();
+  if(!c) lose(50, 'Recipe: no chicken');
+  else {
+    if(chickenDegrees(c)<165) lose(60, 'Safety: the chicken never reached 165°F'); else if(c.cook>720) lose(15, 'Chicken: dry');
+    if(c.n!==1) lose(10, `Recipe: ${c.n} lb of chicken instead of 1`);
+    if(c.burn>8) lose(30, 'Colour: burnt chicken');
+  }
+  if(!b) lose(20, k.aside ? 'Broccoli: left set aside' : 'Recipe: no broccoli');
+  else {
+    if(b.n!==2) lose(10, 'Recipe: 2 cups of broccoli');
+    if(b.cook<180) lose(10, 'Broccoli: still raw'); else if(b.cook>600) lose(10, 'Broccoli: overcooked');
+    if(b.burn>8) lose(20, 'Colour: burnt broccoli');
+  }
+  if(!g) lose(15, 'Recipe: no garlic');
+  else { if(g.n!==4) lose(10, `Recipe: ${g.n} cloves of garlic instead of 4`); if(g.brown<20) lose(10, 'Garlic: raw'); else if(g.brown>150) lose(20, 'Garlic: burnt'); else if(g.brown>90) lose(10, 'Garlic: a bit too brown'); }
+  if(!f) lose(12, 'Pan: no oil'); else if(f.oil!==2) lose(10, 'Recipe: 2 tbsp of oil');
+  if(!z) lose(35, 'Sauce: there is none');
+  else {
+    const x = z.x, want = (name, n, note) => { if(Math.abs((x[name]||0)-n)>0.01) lose(10, `Recipe: ${note}`); };
+    want('soy sauce', 4, '1/4 cup of soy sauce'); want('honey', 4, '1/4 cup of honey'); want('sesame oil', 1, '1 tsp of sesame oil'); want('cornstarch', 2, '2 tsp of cornstarch');
+    if((x.water||0)<0.24 || x.water>0.35) lose(10, 'Recipe: 1/4 cup plus a splash of water in the sauce');
+    if(Object.keys(x).some(n=>!['soy sauce','honey','sesame oil','cornstarch','water'].includes(n))) lose(10, 'Recipe: something extra in the sauce');
+    if(z.cook<45) lose(15, 'Sauce: thin'); else if(z.cook>300) lose(15, 'Sauce: cooked down too far'); else notes.push('Sauce: thick and glossy');
+  }
+  const {salt=0, pepper=0, ...others} = k.looseSpice;
+  if(!salt) lose(10, 'Seasoning: no salt'); else if(salt>0.3) lose(15, 'Seasoning: too salty');
+  if(!pepper) lose(10, 'Recipe: no pepper'); else if(pepper>0.3) lose(10, 'Seasoning: too peppery');
+  if(Object.keys(others).length || any(k.loose) || tooMuchButter((f ? f.butter : 0))) lose(10, 'Recipe: something extra went in');
+  if(!r) lose(30, 'Recipe: no rice in the pot');
+  else {
+    if(k.potStuff.rice!==1) lose(10, 'Recipe: 1 cup of rice');
+    if(Math.abs((k.potStuff.water||0)-2)>0.26) lose(10, 'Rice: it needed 2 cups of water');
+    if(r.cook<900) lose(20, 'Rice: crunchy'); else if(r.cook>1500) lose(10, 'Rice: mushy'); else notes.push('Rice: fluffy');
+    if(r.burn>8) lose(20, 'Rice: scorched');
+  }
+  return result();
+}
+
 // Pot, garlic and sauce. Pasta "cook" counts seconds at a boil.
 function stepPasta(k){
   const pot = k.pot, s = k.sauce, g = k.garlic;
@@ -134,7 +191,7 @@ function stepPasta(k){
     const q = pot.pasta;
     if(q){ q.cook += pot.temp>=95 ? 1 : Math.max(0, pot.temp-60)/80; q.age++; if(q.age===120 && !q.stirs) q.clumped = true; }
   }
-  if(g && !s && k.butter) g.brown += Math.max(0, k.panT-120)/50;
+  if(g && !s && !k.glaze && k.butter) g.brown += Math.max(0, k.panT-120)/50;
   if(s){
     s.cook += Math.max(0, k.panT-60)/100; s.sinceStir++;
     if(k.panT>190 || (k.panT>150 && s.sinceStir>360)) s.scorch += (k.panT-140)/400;
@@ -187,7 +244,7 @@ function scorePasta(k){
   }
   if(!f) lose(12, 'Pan: no oil');
   else if(!f.oil) lose(10, 'Recipe: no olive oil');
-  else if(f.oil!==1) lose(10, 'Recipe: too much oil');
+  else if(f.oil!==2) lose(10, 'Recipe: 2 tbsp of olive oil');
   if(tooMuchButter((f ? f.butter : 0) + (k.loose.butter||0))) lose(10, 'Recipe: more than 4 tbsp of butter');
   const {salt=0, 'chili flakes':chili=0, ...others} = k.looseSpice, {basil, cheese, butter, ...extras} = k.loose;
   if(!salt) lose(10, 'Seasoning: the sauce needed salt'); else if(salt>1) lose(15, 'Seasoning: too salty');
@@ -236,8 +293,8 @@ function addFat(k, kind){
 const butterBurnt = k => k.butter && k.butter.brown>25;
 // where the smoke is coming from
 const smokeFrom = k => ({
-  pan: !!(k.cakes.some(c=>Math.max(c.a,c.b)>200) || (k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k) || (k.meat.pan && k.meat.pan.burn>8)),
-  pot: k.char.burn>8,
+  pan: !!(k.cakes.some(c=>Math.max(c.a,c.b)>200) || (k.eggs && k.eggs.brown>20) || (k.sauce && k.sauce.scorch>8) || (k.garlic && k.garlic.brown>120) || butterBurnt(k) || (k.meat.pan && k.meat.pan.burn>8) || (k.chicken && k.chicken.burn>8) || (k.broccoli && k.broccoli.burn>8) || (k.glaze && k.glaze.cook>500)),
+  pot: !!(k.char.burn>8 || (k.rice && k.rice.burn>8)),
   oven: !!(k.tin && k.tin.in && k.tin.brown>2500)
 });
 function smoking(k){ return Object.values(smokeFrom(k)).some(Boolean); }
@@ -261,7 +318,7 @@ function butterLook(k){
   return b.melt<0.2 ? 'A cold lump of butter.' : b.melt<1 ? 'Butter is melting.' : 'Butter is melted and foaming.';
 }
 function sound(k){
-  const bare = !(k.eggs || k.butter || k.sauce || k.garlic || k.noodles || k.meat.pan || k.cakes.length || Object.keys(k.loose).length || Object.keys(k.looseSpice).length);
+  const bare = !(k.eggs || k.butter || k.sauce || k.garlic || k.noodles || k.meat.pan || k.chicken || k.broccoli || k.glaze || k.cakes.length || Object.keys(k.loose).length || Object.keys(k.looseSpice).length);
   if(bare) return k.panT>100 ? 'The empty pan is hot.' : '';
   return k.panT<80 ? 'Quiet.' : k.panT<130 ? 'A gentle hiss.' : k.panT<190 ? 'Steady sizzle.' : 'Loud, angry spitting!';
 }

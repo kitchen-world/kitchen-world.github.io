@@ -21,8 +21,10 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 - Front-on pixel kitchen; stations open close-up panels. Recipe tab closed by default, no "why". Fun and realistic with grace.
 - Strict scoring: only a started recipe's dish plated from the pan is scored; extra butter is free up to 4 tbsp.
 - "plate it" is yellow and shows only where there is food (pan, pot, bowl; never the cutting board).
-- Eggs open from the start; 8/10 on eggs unlocks spaghetti and pancakes; 8/10 on spaghetti unlocks chili, 8/10 on pancakes unlocks muffins (`NEEDS` in game.js).
+- Eggs open from the start; 8/10 on eggs unlocks spaghetti and pancakes; 8/10 on spaghetti unlocks chili and stir-fry, 8/10 on pancakes unlocks muffins (`NEEDS` in game.js).
 - Secret (keep out of the recipe tab and public changelog): chips on unflipped pancakes, all six, gives +1 (11/10).
+- Night outside the window follows an estimate of sunset (`isNight` in art.js), no location prompt and no setting.
+- Secret, keep out of the game text and changelog: shift + UUU! in the open kitchen unlocks all recipes.
 - `volumes.js` holds the user's locked levels: never reset or rescale them. Sound Lab was removed at their request.
 - Settings has 0-10 sliders for effects (6 = as balanced) and music, plus a set list (`SONGS` in game.js: file, name, loudness level).
 - Browsers may block music until the first click or key; the user rejected a start screen for this.
@@ -32,6 +34,6 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 - Craft connector is waiting on approval by organization owners; until then keep CHANGELOG.md current and copy it over later.
 
 ## Status
-- Last updated: 2026-12-24
-- Where we are: 1.9.1 (Esc, pan message, washing) is published.
-- Next steps: playtest feedback; chicken stir-fry + rice. No sound yet for pancake flip or unlock. Visitor counting (e.g. GoatCounter) set aside for later.
+- Last updated: 2026-12-26
+- Where we are: 1.10.0 (stir-fry and rice, night window, scrolling shelves) is published.
+- Next steps: playtest feedback. No sound yet for pancake flip or unlock. Visitor counting set aside for later.
