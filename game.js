@@ -136,6 +136,7 @@ const settingsBox = () => box('SETTINGS',
   + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
   + `<p><button data-a="tutorial">replay tutorial</button></p>`
   + `<p><button data-a="changelog">changelog</button></p>`
+  + `<p><button data-padtest>controller test</button></p>`
   + `<p><button class="danger" data-a="factory">${wiping ? 'click again to erase everything' : 'factory reset'}</button>${wiping ? btn('keep','cancel') : ''}</p><p class="dim">Erases scores, unlocks and settings in this browser.</p>`).replace('class="box"','class="box settings"');
 
 function fill(id, parts){
