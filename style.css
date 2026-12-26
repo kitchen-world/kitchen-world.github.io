@@ -109,7 +109,7 @@ body.tv #panel .box{min-width:0;padding:8px}
 body.tv #panel .box p{margin:4px 0}
 body.tv #panel .box h2{margin-bottom:4px}
 body.tv #panel .box p:has(>[data-a^="stow:"]){margin-top:16px}
-body.tv #panel{position:fixed;overflow-y:auto;gap:6px;padding:8px}
+body.tv #panel{position:fixed;overflow:hidden;gap:6px;padding:8px}
 /* recipes open beside the kitchen */
 body.tv.reading:not(.dash) main{max-width:none;width:58vw;margin:0}
 /* a dashboard sits under a smaller kitchen */
@@ -117,11 +117,11 @@ body.tv.dash:not(.reading) main{max-width:calc((100vh - var(--top) - var(--dh) -
 body.tv.dash:not(.reading) #padhint{display:none}
 body.tv.dash:not(.reading) #msg{position:fixed;left:8px;top:calc(var(--top) + 6px);margin:0!important;font-size:12px;width:calc(50vw - (100vh - var(--top) - var(--dh) - 14px)*120/112 - 16px)}
 body.tv.dash:not(.reading) #panel{left:0;right:0;bottom:0;height:var(--dh);flex-wrap:nowrap;overflow:hidden;background:var(--bg)}
-body.tv.dash:not(.reading) #panel .box{flex:1 1 0;overflow-y:auto}
+body.tv.dash:not(.reading) #panel .box{flex:1 1 0;overflow:hidden}
 body.tv.dash:not(.reading) #panel .box:has(#lcd){flex:0 0 268px}
 /* with the recipes open too, the dashboard takes the kitchen's place */
 body.tv.dash.reading #panel{top:var(--top);left:0;bottom:0;width:58vw;flex-direction:column;flex-wrap:nowrap}
-body.tv.dash.reading #panel .box{flex:none}
+body.tv.dash.reading #panel .box{flex:1 1 0;min-height:0;overflow:hidden}
 body.tv.dash:not(.reading) #panel button{font-size:12px;padding:2px 7px;margin:0 4px 5px 0}
 body.tv.dash:not(.reading) #panel h2{margin:0 0 3px}
 body.tv.dash:not(.reading) #panel .box p:has(>[data-a^="stow:"]){margin-top:9px}
@@ -131,18 +131,30 @@ body.tv.shelves #pop{top:var(--top);align-items:center;padding:4px}
 body.tv.shelves #pop .box{max-height:100%;padding:8px}
 body.tv.shelves #pop h2{margin:0 0 4px}
 body.tv.reading.shelves #pop{right:42vw}
-body.tv #tabs{flex:0 0 auto;display:flex;gap:4px}
-body.tv #tabs button{margin:0}
-body.tv.dash:not(.reading) #panel{flex-direction:column}
-body.tv.dash:not(.reading) #panel .box{flex:1 1 0}
 /* dashboard art, about as big as on a computer */
 body.tv.dash.reading .art{width:min(100%,340px);max-width:none;margin:0 auto 4px}
 body.tv.dash:not(.reading){--art:calc(var(--dh) - 64px)}
 body.tv.dash:not(.reading) .art{float:left;height:var(--art);width:auto;max-width:44%;object-fit:contain;margin:0 14px 0 0}
-body.tv.dash:not(.reading) #tabs ~ .box{--art:calc(var(--dh) - 82px)}
 body.tv.dash:not(.reading) .art.tall{height:calc(var(--art) * 1.43);margin-top:calc(var(--art) * -.3)}
-body.tv #tabs ~ .box>h2:first-child{display:none}
 body.tv.dash:not(.reading) .lcd{float:left;width:280px;margin:0 12px 4px 0}
 /* a see-through highlight on the shelves */
 .item.pad,button.item.pad{background:rgba(200,200,200,.3)!important;color:#fff!important}
 .fridge button.item.pad{background:rgba(105,125,140,.34)!important;color:var(--ink)!important}
+/* stove and oven: every dashboard at once, picture on top and buttons underneath as on a computer */
+body.tv.multi:not(.reading){--dh:54vh}
+body.tv.dash.multi:not(.reading) .art,body.tv.dash.multi:not(.reading) .lcd{float:none;display:block;width:auto;max-width:100%;object-fit:contain;margin:0 auto 4px}
+body.tv.dash.multi:not(.reading) .lcd{width:220px}
+/* beside the recipes: pan and pot side by side, the timer across the bottom */
+body.tv.dash.multi.reading #panel{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto}
+body.tv.dash.multi.reading #panel .box:last-child{grid-column:1/-1}
+body.tv.dash.multi.reading #panel .box:first-child:nth-last-child(2){grid-column:1/-1}
+body.tv.dash.multi.reading #panel button{font-size:12px;padding:2px 7px;margin:0 4px 5px 0}
+body.tv.dash.multi.reading .lcd{float:left;width:200px;margin:0 10px 0 0}
+/* room for the food: the heading sits beside the picture, and "heat" shares its buttons' row */
+body.tv.dash.multi #panel .box:not(:has(#lcd))>h2:first-child{position:absolute;left:8px;top:6px;margin:0}
+body.tv.dash.multi #panel .box{line-height:1.3}
+body.tv.dash.multi #panel .box:has([data-a^="stow:"])>h2:not(:first-child){display:inline;margin-right:6px}
+body.tv.dash.multi #panel .box:has([data-a^="stow:"])>h2:not(:first-child)::before{content:"\A";white-space:pre}
+body.tv.dash.multi #panel .box p{margin:2px 0}
+body.tv.dash.multi #panel .box p:has(>[data-a^="stow:"]){margin-top:3px}
+body.tv.multi:not(.reading){--dh:55vh}
