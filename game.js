@@ -237,9 +237,11 @@ function render(){
   if(shelf){
     const note = $('popmsg') ? $('popmsg').textContent : '';
     const scrolled = $('pop').querySelector('.shelf.'+shelf)?.scrollTop || 0;
+    const settingsAt = $('pop').querySelector('.box.settings')?.scrollTop || 0;
     $('pop').innerHTML = shelf==='settings' ? settingsBox() : shelf==='clock' ? box('CLOCK',
       '<canvas id="face" class="face" width="96" height="96" role="img" aria-label="clock"></canvas><p id="digital"></p>' + btn('close','close')) : box(shelf.toUpperCase(),
       `${shelves(SHELVES[shelf])}${shelfActions()}<p id="popmsg" role="status">${note}</p>` + btn('close','close') + (settings.hard?'':btn('undo','↶ undo')));
+    if(shelf==='settings') $('pop').querySelector('.box').scrollTop = settingsAt;
     if(SHELVES[shelf]){ $('search').value = query; search(); $('pop').querySelector('.shelf').scrollTop = scrolled; if(typing) $('search').focus({preventScroll:true}); }
   } else $('pop').innerHTML = '';
   document.querySelectorAll('.spot').forEach(g=>{ g.classList.toggle('on', g.dataset.a==='go:'+station); g.firstChild.hidden = !settings.labels || g.dataset.a==='go:clock'; });
@@ -601,7 +603,7 @@ document.addEventListener('keydown', ev => {
   if(secret && 'UUU!'.startsWith(secret.slice(secret.indexOf('U')))) ev.stopImmediatePropagation();   // so a U shortcut stays shut
   if(secret!=='UUU!') return;
   secret = ''; allOpen = true; localStorage.setItem('cooking-unlocked', '1');
-  SFX.play('beep'); say('BEEP BEEP! Every recipe is unlocked.'); render();
+  SFX.play('beep'); say('All recipes are now unlocked.'); render();
 });
 // Esc: back to the kitchen. Letters open things (not while typing).
 // N asks to reset. Cmd/Ctrl with comma: settings, Z: undo.

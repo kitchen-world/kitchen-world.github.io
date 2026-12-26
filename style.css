@@ -88,3 +88,4 @@ ul.checks{list-style:none;padding-left:0}.checks label{display:flex;gap:8px;alig
 .checks input:checked+span .got{opacity:1}
 /* a shelf pop-up hangs from a fixed height, so it never jumps when its buttons change */
 #pop:has(.shelf){align-items:flex-start;padding-top:max(8px,calc(50vh - 330px))}
+#pop:has(.settings){align-items:flex-start;padding-top:max(3vh,calc(50vh - 460px))}

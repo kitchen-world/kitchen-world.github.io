@@ -35,5 +35,5 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 
 ## Status
 - Last updated: 2026-12-26
-- Where we are: 1.10.0 (stir-fry and rice, night window, scrolling shelves) is published.
+- Where we are: 1.10.1 is published.
 - Next steps: playtest feedback. No sound yet for pancake flip or unlock. Visitor counting set aside for later.

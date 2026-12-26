@@ -1,5 +1,8 @@
 # Kitchen World changelog
 
+## 1.10.1 (2026-12-26)
+- Settings no longer jumps when you use factory reset.
+
 ## 1.10.0 (2026-12-26)
 - New recipe: chicken stir-fry and rice.
 - The window turns to night when the sun is down.
