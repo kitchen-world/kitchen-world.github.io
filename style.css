@@ -144,10 +144,6 @@ body.tv.dash:not(.reading) .lcd{float:left;width:280px;margin:0 12px 4px 0}
 body.tv.multi:not(.reading){--dh:54vh}
 body.tv.dash.multi:not(.reading) .art,body.tv.dash.multi:not(.reading) .lcd{float:none;display:block;width:auto;max-width:100%;object-fit:contain;margin:0 auto 4px}
 body.tv.dash.multi:not(.reading) .lcd{width:220px}
-/* beside the recipes: pan and pot side by side, the timer across the bottom */
-body.tv.dash.multi.reading #panel{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto}
-body.tv.dash.multi.reading #panel .box:last-child{grid-column:1/-1}
-body.tv.dash.multi.reading #panel .box:first-child:nth-last-child(2){grid-column:1/-1}
 body.tv.dash.multi.reading #panel button{font-size:12px;padding:2px 7px;margin:0 4px 5px 0}
 body.tv.dash.multi.reading .lcd{float:left;width:200px;margin:0 10px 0 0}
 /* room for the food: the heading sits beside the picture, and "heat" shares its buttons' row */
@@ -157,4 +153,25 @@ body.tv.dash.multi #panel .box:has([data-a^="stow:"])>h2:not(:first-child){displ
 body.tv.dash.multi #panel .box:has([data-a^="stow:"])>h2:not(:first-child)::before{content:"\A";white-space:pre}
 body.tv.dash.multi #panel .box p{margin:2px 0}
 body.tv.dash.multi #panel .box p:has(>[data-a^="stow:"]){margin-top:3px}
-body.tv.multi:not(.reading){--dh:55vh}
+body.tv.multi:not(.reading){--dh:52vh}
+/* pan or pot on one half, the timer always on the other */
+body.tv #tabs{flex:0 0 auto;display:flex;flex-direction:column;gap:10px}
+body.tv #tabs button{margin:0}
+body.tv #tabs ~ .box:not(:has(#lcd))>h2:first-child{display:none}
+body.tv.dash.stove:not(.reading) #panel .box{flex:1 1 0}
+body.tv.dash.multi.reading #panel{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+body.tv.dash.multi.reading #panel .box{grid-column:1/-1;grid-row:1}
+body.tv.dash.multi.reading #panel #tabs{grid-column:1;grid-row:1}
+body.tv.dash.multi.reading #panel #tabs ~ .box{grid-column:2}
+body.tv.dash.multi.reading #panel .box:has(#lcd){grid-column:1/-1;grid-row:2}
+/* Settings: categories stacked down the left */
+body.tv .box.settings{position:relative;width:640px;max-width:100%;min-height:300px;padding-left:176px}
+body.tv .settings>h2:first-child{margin-left:-164px}
+body.tv .settings>h2:not(:first-child){margin-top:0}
+body.tv .settings>h2.other:not(:first-child){margin-top:0}
+body.tv .settings>h2:nth-of-type(n+3){margin-top:14px}
+body.tv #stabs{position:absolute;left:12px;top:48px;width:148px;display:flex;flex-direction:column;gap:8px}
+body.tv #stabs button{margin:0;text-align:left;padding:8px 10px}
+body.tv.dash.stove:not(.reading) #panel .box:has(#lcd){flex:1 1 0}
+body.tv.dash.stove:not(.reading) .lcd{width:300px}
+#card{z-index:30}   /* the finished dish sits above the recipes tab */

@@ -4,7 +4,7 @@
   const BUTTONS = ['A','B','X','Y','LB','RB','LT','RT','View','Menu','L stick','R stick','Up','Down','Left','Right','Home'];
   // what can be reprogrammed: [name in Settings, usual button]
   const JOBS = {select:['Select',0], back:['Go back',1], prev:['Previous station',4], next:['Next station',5],
-    recipe:['Recipes',3], food:['Food shelves',2], tabPrev:['Previous panel or item',6], tabNext:['Next panel or item',7], music:['Play/pause music',11],
+    recipe:['Recipes',3], food:['Food shelves',2], tabPrev:['Pan / pot, or previous item',6], tabNext:['Timer, or next item',7], music:['Play/pause music',11],
     skip:['Skip timer',10], undo:['Undo',8], settings:['Settings',9]};
   const ORDER = ['board','bowl','sink','cupboard','stove','oven','bin'];   // LB and RB, left to right
   const FOOD = ['pantry','fridge','spices'];   // X
@@ -15,21 +15,59 @@
 
   const hint = document.createElement('p');
   hint.id = 'padhint'; document.querySelector('main').append(hint);
-  // the triggers step along the shelves, or from one dashboard to the next
+  // The triggers step along the shelves. At the stove, the left one swaps pan and pot,
+  // and the right one hops between that dashboard and the timer.
+  let vessel = 0, locked = false, stab = 0;
+  const OPTIONS = '#pop [data-a^="use:"],#pop [data-a^="sp:"],#pop [data-a^="measure:"],#pop [data-a^="amt:"]';
+  const boxes = () => [...document.querySelectorAll('#panel > .box')];
+  const first = box => targets().find(el => box?.contains(el));
   function turn(way){
     if(busy()) return;
-    let list, from;
     if(SHELVES[shelf]){
-      list = targets().filter(el => el.matches('#pop .item'));
-      from = list.indexOf(chosen);
+      locked = false;
+      const list = targets().filter(el => el.matches('#pop .item'));
+      let from = list.indexOf(chosen);
       if(from<0) from = list.findIndex(el => el.dataset.a==='pick:'+picked);
-    } else {
-      const boxes = [...document.querySelectorAll('#panel > .box')];
-      if(!station || boxes.length<2) return;
-      list = boxes.map(box => targets().find(el => box.contains(el)));
-      from = boxes.indexOf(chosen?.closest('#panel > .box'));
+      if(list.length) choose(list[from<0 ? (way>0 ? 0 : list.length-1) : (from+way+list.length)%list.length]);
+      return;
     }
-    if(list.length) choose(list[from<0 ? (way>0 ? 0 : list.length-1) : (from+way+list.length)%list.length]);
+    const timer = boxes().find(b => b.querySelector('#lcd'));
+    if(!station || !timer) return;
+    if(way<0){   // left trigger: the other vessel
+      if(!$('tabs')) return;
+      vessel = 1-vessel; SFX.play('button'); render();
+      choose(first(boxes().find(b => !b.hidden && b!==boxes().at(-1))));
+    } else choose(first(timer.contains(chosen) ? boxes().find(b => !b.hidden && b!==timer) : timer));
+  }
+  // at the stove, only one of the pan and pot shows at a time, beside the timer
+  function tabs(){
+    $('tabs')?.remove();
+    const all = boxes(); all.forEach(b => b.hidden = false);
+    const name = b => b.querySelector('h2').textContent;
+    const two = all.filter(b => ['PAN','POT'].includes(name(b)));
+    if(!tvOn() || station!=='stove' || two.length<2) return;
+    two.forEach((b,i) => b.hidden = i!==vessel);
+    const bar = document.createElement('div'); bar.id = 'tabs';
+    bar.innerHTML = two.map((b,i) => `<button data-pad="tab:${i}"${i===vessel?' class="on"':''}>${name(b)}</button>`).join('');
+    $('panel').prepend(bar);
+  }
+  // in TV mode, Settings shows one category at a time, picked from a stack of tabs
+  function settingsTabs(){
+    const box = $('pop').querySelector('.box.settings, .settings');
+    if(!tvOn() || shelf!=='settings' || !box) return;
+    box.querySelector('#stabs')?.remove();
+    const groups = [];
+    [...box.children].slice(1).forEach(el => {
+      el.style.display = '';
+      if(el.matches('.x')) return;
+      if(el.matches('h2') && el.textContent!=='SET LIST') groups.push({name:el.textContent, parts:[]});
+      groups.at(-1)?.parts.push(el);
+    });
+    stab = Math.min(stab, groups.length-1);
+    groups.forEach((g,i) => { if(i!==stab) g.parts.forEach(el => el.style.display = 'none'); });
+    const bar = document.createElement('div'); bar.id = 'stabs';
+    bar.innerHTML = groups.map((g,i) => `<button data-pad="set:${i}"${i===stab?' class="on"':''}>${g.name}</button>`).join('');
+    box.append(bar);
   }
   // Dashboards never scroll: pictures take the room that is left, and anything still too long shrinks.
   function fit(){
@@ -53,13 +91,13 @@
   setInterval(fit, 500);   // the words change while food cooks
   function sync(){
     const on = tvOn(), dash = !!station, body = document.body.classList;
-    body.toggle('tv', on); body.toggle('dash', on && dash); body.toggle('multi', on && (station==='stove' || station==='oven'));
+    body.toggle('tv', on); body.toggle('dash', on && dash); body.toggle('multi', on && (station==='stove' || station==='oven')); body.toggle('stove', on && station==='stove');
     body.toggle('reading', on && !$('recipe').hidden); body.toggle('shelves', on && !!SHELVES[shelf]);
     if(on) document.body.style.setProperty('--top', document.querySelector('header').offsetHeight+'px');
     const b = j => `<b>${BUTTONS[PAD[j]]}</b>`;
     const text = used ? `${b('select')} select · ${b('back')} back · ${b('prev')}/${b('next')} station · ${b('food')} food · ${b('recipe')} recipes · ${b('music')} music` : '';
     if(hint.last!==text) hint.innerHTML = hint.last = text;
-    fit();
+    tabs(); settingsTabs(); fit();
   }
   const drawn = render;
   render = function(){ drawn(); sync(); mark(); };
@@ -102,7 +140,9 @@
       chosen.dispatchEvent(new Event('input',{bubbles:true})); chosen.dispatchEvent(new Event('change',{bubbles:true})); return;
     }
     if(!chosen) return mark();
-    const best = step(chosen, dx, dy, targets());
+    let list = targets();
+    if(locked && SHELVES[shelf] && chosen.matches(OPTIONS)) list = list.filter(el => el.matches(OPTIONS));
+    const best = step(chosen, dx, dy, list);
     if(best) choose(best);
   }
   // Up and down go to the next row, to whatever is closest sideways. Left and right stay
@@ -141,6 +181,7 @@
   // round the pantry, fridge and spice rack; the station you were at waits underneath
   function food(){
     if(busy()) return;
+    locked = false;
     const here = FOOD.indexOf(shelf), next = FOOD[(here+1)%FOOD.length];
     // the cupboard door is heard once, on the way in; moving along after that is quiet
     if(here<0){ shelf = null; act('go', [next]); } else { DO.go(next); render(); }
@@ -153,6 +194,7 @@
       // then on to the next step: the start button, or where the ingredient should go
       const next = did.startsWith('choose:') ? $('recipe').querySelector('button.start')
         : did.startsWith('pick:') ? $('pop').querySelector('[data-a^="use:"],[data-a^="sp:"],[data-a^="measure:"].on,[data-a^="amt:"].on') : null;
+      if(did.startsWith('pick:')) locked = true;
       if(next) choose(next); else if(station+shelf!==was && (station||shelf)) enter(); },
     back: () => { if(!$('tut') && !busy() && !shelf && !station && !$('recipe').hidden){ act('recipe'); return mark(); }
       const was = SHELVES[shelf] ? shelf : station;
@@ -209,11 +251,12 @@
   // the buttons section of Settings, only once a controller has been seen
   window.tvSettings = () => !used ? '' : '<h2>CONTROLLER</h2><p class="dim">To change a button, pick it, then press the new one.</p><div class="keys">'
     + Object.entries(JOBS).map(([j,[name]]) => `<label><button data-pad="job:${j}">${waiting===j?'press...':BUTTONS[PAD[j]]}</button> ${name}</label>`).join('') + '</div>';
-  // picking a button to change
+  // the tabs, picking a button to change, and choosing an item with the mouse
   document.addEventListener('click', ev => {
-    const t = ev.target.closest('[data-pad^="job:"]'); if(!t) return;
-    const job = t.dataset.pad.slice(4);
-    waiting = waiting===job ? null : job; SFX.play('button'); render();
+    const t = ev.target.closest('[data-pad]'); if(!t) return;
+    const [what, value] = t.dataset.pad.split(':');
+    if(what==='tab') vessel = +value; else if(what==='set') stab = +value; else waiting = waiting===value ? null : value;
+    SFX.play('button'); render();
   });
   addEventListener('resize', sync);
   render();
