@@ -91,3 +91,22 @@ ul.checks{list-style:none;padding-left:0}.checks label{display:flex;gap:8px;alig
 #pop:has(.settings){align-items:flex-start;padding-top:max(3vh,calc(50vh - 460px))}
 .log{max-width:640px}.log>h2{font-size:18px;text-decoration:underline;text-underline-offset:4px}.log .box{margin:0 0 14px;box-shadow:3px 3px 0 var(--ink)}.log ul{margin:0;padding-left:18px;list-style:square}
 #log{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg)}
+/* controller highlight and TV mode */
+.pad{outline:4px solid var(--warn)!important;outline-offset:1px}
+.spot.pad span{background:var(--hi)}
+#padhint{display:none}
+body.tv{overflow:hidden}
+body.tv main{max-width:min(100%,calc((100vh - var(--top) - 70px)*240/112));padding:8px}
+body.tv.dash main,body.tv.reading main{max-width:none;width:58vw;margin:0}
+body.tv #msg{margin:8px 0 4px!important}
+body.tv #padhint{display:block;margin:0;font-size:12px;text-align:center}
+body.tv #panel{position:fixed;top:var(--top);right:0;bottom:0;width:42vw;overflow-y:auto;flex-direction:column;flex-wrap:nowrap;gap:6px;padding:8px}
+body.tv:not(.dash) #panel{display:none}
+body.tv #panel .box{flex:none;min-width:0}
+body.tv .art{max-width:min(100%,200px);margin-bottom:2px}body.tv #panel .box p{margin:4px 0}
+body.tv .spot span{font-size:9px;padding:0 2px}
+body.tv #recipe{top:var(--top);width:42vw}
+body.tv.dash #recipe{left:0;right:auto;width:58vw;border-left:0;border-right:3px solid var(--ink)}
+body.tv.shelves #pop{inset:var(--top) 0 0 auto;width:42vw;background:var(--bg);align-items:flex-start;padding:8px}
+body.tv.shelves #pop .box{width:100%;max-height:100%}
+body.tv .shelf{max-height:248px}body.tv .item{height:80px;font-size:10px;padding-top:4px}body.tv .item img{width:50px;height:50px}

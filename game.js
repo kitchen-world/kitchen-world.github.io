@@ -129,6 +129,7 @@ const settingsBox = () => box('SETTINGS',
   + '<h2>SET LIST</h2>' + SONGS.map(s=>`<label><input type="checkbox" data-song="${s.file}"${settings.songs[s.file]?' checked':''}> ${s.name}</label>`).join('')
   + '<h2>SHORTCUTS</h2><p class="dim">Type a new letter to change one. R is recipes, N resets, = plays or pauses music.</p><div class="keys">'
   + Object.keys(KEYS).map(id=>`<label><input type="text" data-key="${id}" value="${settings.keys[id]}" aria-label="${id} shortcut">${id}</label>`).join('') + '</div>'
+  + (window.tvSettings ? tvSettings() : '')
   + '<h2 class="other">OTHER</h2>'
   + `<label><input type="checkbox" data-s="hard"${settings.hard?' checked':''}> Hard mode (no undo)</label>`
   + `<label><input type="checkbox" data-s="labels"${settings.labels?' checked':''}> Show station names</label>`
@@ -136,7 +137,6 @@ const settingsBox = () => box('SETTINGS',
   + `<label><input type="checkbox" data-s="cleanup"${settings.cleanup?' checked':''}> Clean up (wash dishes instead of resetting)</label>`
   + `<p><button data-a="tutorial">replay tutorial</button></p>`
   + `<p><button data-a="changelog">changelog</button></p>`
-  + `<p><button data-padtest>controller test</button></p>`
   + `<p><button class="danger" data-a="factory">${wiping ? 'click again to erase everything' : 'factory reset'}</button>${wiping ? btn('keep','cancel') : ''}</p><p class="dim">Erases scores, unlocks and settings in this browser.</p>`).replace('class="box"','class="box settings"');
 
 function fill(id, parts){

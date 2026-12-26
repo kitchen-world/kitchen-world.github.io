@@ -35,5 +35,5 @@ Singleplayer retro-themed browser cooking simulator (like the Ground app). Goal:
 
 ## Status
 - Last updated: 2026-12-26
-- Where we are: 1.11.0 is published. A TEMPORARY controller test screen (`padtest.js`, a script tag, a Settings button) is live, kept out of the changelog; remove it after the TV test. Next: controller support and a TV mode (runs on a custom OS on a TV; loads the website).
+- Where we are: 1.11.0 is published. 1.12.0 (controller and TV mode, `tv.js`) is published; awaiting a try on the real TV. The user's TV runs a custom OS that loads the website: 960x540 window, 8BitDo standard gamepad.
 - Next steps: playtest feedback. No sound yet for pancake flip or unlock. Visitor counting set aside for later.
