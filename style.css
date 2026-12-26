@@ -92,21 +92,57 @@ ul.checks{list-style:none;padding-left:0}.checks label{display:flex;gap:8px;alig
 .log{max-width:640px}.log>h2{font-size:18px;text-decoration:underline;text-underline-offset:4px}.log .box{margin:0 0 14px;box-shadow:3px 3px 0 var(--ink)}.log ul{margin:0;padding-left:18px;list-style:square}
 #log{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg)}
 /* controller highlight and TV mode */
-.pad{outline:4px solid var(--warn)!important;outline-offset:1px}
+.pad{outline:4px solid #ffc400!important;outline-offset:1px}
+.item.pad{outline-offset:-4px}   /* drawn inside, so its bottom edge lies over the shelf */
+button.plate.pad{outline-offset:3px}
 .spot.pad span{background:var(--hi)}
 #padhint{display:none}
-body.tv{overflow:hidden}
+body.tv{overflow:hidden;--dh:46vh}
 body.tv main{max-width:min(100%,calc((100vh - var(--top) - 70px)*240/112));padding:8px}
-body.tv.dash main,body.tv.reading main{max-width:none;width:58vw;margin:0}
 body.tv #msg{margin:8px 0 4px!important}
 body.tv #padhint{display:block;margin:0;font-size:12px;text-align:center}
-body.tv #panel{position:fixed;top:var(--top);right:0;bottom:0;width:42vw;overflow-y:auto;flex-direction:column;flex-wrap:nowrap;gap:6px;padding:8px}
 body.tv:not(.dash) #panel{display:none}
-body.tv #panel .box{flex:none;min-width:0}
-body.tv .art{max-width:min(100%,200px);margin-bottom:2px}body.tv #panel .box p{margin:4px 0}
 body.tv .spot span{font-size:9px;padding:0 2px}
 body.tv #recipe{top:var(--top);width:42vw}
-body.tv.dash #recipe{left:0;right:auto;width:58vw;border-left:0;border-right:3px solid var(--ink)}
-body.tv.shelves #pop{inset:var(--top) 0 0 auto;width:42vw;background:var(--bg);align-items:flex-start;padding:8px}
+body.tv .shelf{max-height:166px}
+body.tv .item{height:80px;font-size:10px;line-height:1.15;padding-top:3px}body.tv .item img{width:44px;height:44px}
+body.tv #panel .box{min-width:0;padding:8px}
+body.tv #panel .box p{margin:4px 0}
+body.tv #panel .box h2{margin-bottom:4px}
+body.tv #panel .box p:has(>[data-a^="stow:"]){margin-top:16px}
+body.tv #panel{position:fixed;overflow-y:auto;gap:6px;padding:8px}
+/* recipes open beside the kitchen */
+body.tv.reading:not(.dash) main{max-width:none;width:58vw;margin:0}
+/* a dashboard sits under a smaller kitchen */
+body.tv.dash:not(.reading) main{max-width:calc((100vh - var(--top) - var(--dh) - 14px)*240/112);padding:6px 0}
+body.tv.dash:not(.reading) #padhint{display:none}
+body.tv.dash:not(.reading) #msg{position:fixed;left:8px;top:calc(var(--top) + 6px);margin:0!important;font-size:12px;width:calc(50vw - (100vh - var(--top) - var(--dh) - 14px)*120/112 - 16px)}
+body.tv.dash:not(.reading) #panel{left:0;right:0;bottom:0;height:var(--dh);flex-wrap:nowrap;overflow:hidden;background:var(--bg)}
+body.tv.dash:not(.reading) #panel .box{flex:1 1 0;overflow-y:auto}
+body.tv.dash:not(.reading) #panel .box:has(#lcd){flex:0 0 268px}
+body.tv.dash:not(.reading) .art{float:left;width:30%;max-width:220px;margin:0 10px 4px 0}
+body.tv.dash:not(.reading) .lcd{width:190px;margin-bottom:4px}
+body.tv.dash.shelves:not(.reading) #pop{inset:auto 0 0 0;height:var(--dh)}
+body.tv.dash.shelves:not(.reading) #search{width:440px;margin-bottom:6px}
+body.tv.dash.shelves:not(.reading) .shelf{float:left;width:440px;margin:0 12px 0 0}
+/* with the recipes open too, the dashboard takes the kitchen's place */
+body.tv.dash.reading #panel{top:var(--top);left:0;bottom:0;width:58vw;flex-direction:column;flex-wrap:nowrap}
+body.tv.dash.reading #panel .box{flex:none}
+body.tv.dash.reading .art{max-width:min(100%,200px);margin-bottom:2px}
+body.tv.dash.reading.shelves #pop{inset:var(--top) auto 0 0;width:58vw}
+body.tv.dash.reading .shelf{max-height:246px}
+body.tv.shelves #pop{background:var(--bg);align-items:flex-start;padding:8px}
 body.tv.shelves #pop .box{width:100%;max-height:100%}
-body.tv .shelf{max-height:248px}body.tv .item{height:80px;font-size:10px;padding-top:4px}body.tv .item img{width:50px;height:50px}
+body.tv.dash:not(.reading) #panel button{font-size:12px;padding:2px 7px;margin:0 4px 5px 0}
+body.tv.dash:not(.reading) #panel h2{margin:0 0 3px}
+body.tv.dash:not(.reading) #panel .box p:has(>[data-a^="stow:"]){margin-top:9px}
+body.tv.dash:not(.reading).shelves #pop h2{float:left;margin:0 12px 0 0;line-height:30px}
+body.tv.dash:not(.reading).shelves #search{float:left;width:340px;height:30px}
+body.tv.dash:not(.reading).shelves #none{float:left;margin:4px 0 0 10px}
+body.tv.dash:not(.reading).shelves .shelf{clear:left}
+body.tv.dash:not(.reading).shelves #search{margin:0 14px 6px 0}
+body.tv.dash:not(.reading) #panel .box h2:not(:first-child){display:inline-block;margin:4px 8px 0 0}
+body.tv.dash:not(.reading) .art{width:24%}
+/* the label gives up its line, but still starts the heat buttons on a new one */
+body.tv.dash:not(.reading) #panel .box h2:not(:first-child){display:block;height:0;overflow:hidden;margin:0}
+body.tv.dash.reading #panel{background:var(--bg)}

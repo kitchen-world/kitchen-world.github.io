@@ -111,7 +111,7 @@
   };
   function scroll(amount){
     const box = !$('log').hidden ? $('log') : shelf==='settings' ? $('pop').querySelector('.box') : !$('recipe').hidden ? $('recipe')
-      : shelf ? $('pop').querySelector('.shelf') : $('panel');
+      : shelf ? $('pop').querySelector('.shelf') : [chosen?.closest('#panel .box'), $('panel')].find(el => el && el.scrollHeight>el.clientHeight);
     if(box) box.scrollTop += amount;
   }
   function press(i){
