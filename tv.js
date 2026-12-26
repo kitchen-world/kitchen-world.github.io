@@ -65,7 +65,8 @@
     [...box.children].slice(1).forEach(el => {
       el.style.display = '';
       if(el.matches('.x')) return;
-      if(el.matches('h2') && el.textContent!=='SET LIST') groups.push({name:el.textContent, parts:[]});
+      if(el.matches('h2') && el.textContent!=='SET LIST') groups.push({name:el.dataset.tab || el.textContent, parts:[]});
+      if(el.matches('h2') && el.textContent==='AUDIO'){ el.dataset.tab = 'AUDIO'; el.textContent = 'VOLUME'; }   // the tab already says Audio
       groups.at(-1)?.parts.push(el);
     });
     stab = Math.min(stab, groups.length-1);
@@ -165,9 +166,11 @@
       return list[list.indexOf(from)+dx];
     }
     const beyond = els => els.filter(el => { const r = rect(el); return dy>0 ? mid(r)[1]>me.bottom-3 : mid(r)[1]<me.top+3; });
-    const home = from.closest('header,#set,#panel,#pop,#recipe,#card,#log,#tut');
-    let found = beyond(others.filter(el => home?.contains(el)));
-    if(!found.length) found = beyond(others);
+    const home = from.closest('#stabs,header,#set,#panel,#pop,#recipe,#card,#log,#tut');
+    // the Settings tabs are their own column: up and down never jumps between it and the page
+    const same = others.filter(el => !!el.closest('#stabs')===!!from.closest('#stabs'));
+    let found = beyond(same.filter(el => home?.contains(el)));
+    if(!found.length) found = beyond(same);
     if(!found.length) return;
     const gap = el => dy>0 ? rect(el).top-me.bottom : me.top-rect(el).bottom;
     const first = Math.min(...found.map(gap)), aside = el => { const r = rect(el); return Math.max(0, r.left-x, x-r.right)*1000 + Math.abs(mid(r)[0]-x); };
