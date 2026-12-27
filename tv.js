@@ -240,10 +240,21 @@
   }
   function poll(now){
     requestAnimationFrame(poll);
-    const pad = [...(navigator.getGamepads?.() || [])].find(Boolean);
-    if(!pad) return;
-    const down = {}; pad.buttons.forEach((b,i) => { if(b.pressed) down[i] = true; });
-    const [x=0, y=0, , turn=0] = pad.axes;
+    // Listen to every connected controller, so it does not matter which one is picked up.
+    const pads = [...(navigator.getGamepads?.() || [])].filter(Boolean);
+    if(!pads.length) return;
+    const down = {}, axes = [0,0,0,0];
+    for(const pad of pads){
+      pad.buttons.forEach((b,i) => { if(b.pressed) down[i] = true; });
+      for(const i of [0,1,3]) if(Math.abs(pad.axes[i]||0) > Math.abs(axes[i])) axes[i] = pad.axes[i];
+      // some modes report no standard layout, with the D-pad as a pair of axes
+      if(pad.mapping==='' && pad.axes.length>=8){
+        const [h, v] = [pad.axes[6], pad.axes[7]];
+        if(Math.abs(h)>0.6) down[h<0?14:15] = true;
+        if(Math.abs(v)>0.6) down[v<0?12:13] = true;
+      }
+    }
+    const [x, y, , turn] = axes;
     if(Math.abs(x)>0.6 && Math.abs(x)>=Math.abs(y)) down[x<0?14:15] = true;
     else if(Math.abs(y)>0.6) down[y<0?12:13] = true;
     if(Math.abs(turn)>0.25) scroll(turn*12);
